@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Jornada do Senhor dos Magos — Licitações Senac</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="estrelas-fundo" aria-hidden="true"></div>
+
+<!-- ============ TELA DE ENTRADA ============ -->
+<section id="tela-login" class="tela ativa">
+  <div class="login-caixa">
+    <div class="login-mago" data-mago></div>
+    <h1 class="titulo-jogo">A Jornada do<br><span>Senhor dos Magos</span></h1>
+    <p class="subtitulo">Domine as Licitações e Contratos do Senac<br><small>Resolução Senac nº 1.270/2024</small></p>
+    <form id="form-login" autocomplete="off">
+      <label>Seu nome de jogador
+        <input id="in-nome" maxlength="40" required placeholder="Ex.: Maria Souza">
+      </label>
+      <label>Unidade / Departamento
+        <input id="in-unidade" maxlength="60" placeholder="Ex.: DR-MT — Compras">
+      </label>
+      <label>PIN secreto (4 a 8 números)
+        <input id="in-pin" inputmode="numeric" pattern="\d{4,8}" maxlength="8" required placeholder="••••">
+      </label>
+      <div class="avatar-escolha" id="avatar-escolha" role="radiogroup" aria-label="Escolha seu avatar"></div>
+      <button class="btn btn-primario" type="submit">Iniciar jornada ✨</button>
+      <p class="aviso-login">Já jogou? Use o mesmo nome e PIN para continuar seu progresso.</p>
+      <p id="login-erro" class="erro" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ MAPA ============ -->
+<section id="tela-mapa" class="tela">
+  <header class="hud">
+    <div class="hud-jogador">
+      <div class="hud-avatar" id="hud-avatar">🧙</div>
+      <div>
+        <div class="hud-nome" id="hud-nome"></div>
+        <div class="hud-titulo" id="hud-titulo"></div>
+        <div class="barra-xp"><div id="barra-xp-preench"></div><span id="barra-xp-texto"></span></div>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <div class="stat" title="Pontos totais">💎 <b id="hud-pontos">0</b></div>
+      <div class="stat" title="Ofensiva de dias seguidos">🔥 <b id="hud-ofensiva">0</b></div>
+      <div class="stat" title="Estrelas">⭐ <b id="hud-estrelas">0</b></div>
+      <div class="stat" title="Posição no ranking">🏆 <b id="hud-posicao">–</b></div>
+    </div>
+    <nav class="hud-menu">
+      <button class="btn btn-icone" data-ir="conquistas" title="Conquistas">🏅<span class="rotulo">Conquistas</span></button>
+      <button class="btn btn-icone" data-ir="ranking" title="Ranking">🏆<span class="rotulo">Ranking</span></button>
+      <button class="btn btn-icone" id="btn-som" title="Som">🔊</button>
+      <button class="btn btn-icone" id="btn-sair" title="Sair">🚪</button>
+    </nav>
+  </header>
+
+  <div class="modos">
+    <button class="cartao-modo diario" id="btn-diario">
+      <span class="modo-icone">🌙</span>
+      <span><b>Desafio Diário</b><small id="diario-status">7 questões · pontos em dobro</small></span>
+    </button>
+    <button class="cartao-modo relampago" id="btn-relampago">
+      <span class="modo-icone">⚡</span>
+      <span><b>Duelo Relâmpago</b><small id="relampago-status">60 segundos · acerte o máximo</small></span>
+    </button>
+    <button class="cartao-modo chefe" id="btn-chefe">
+      <span class="modo-icone">👑</span>
+      <span><b>Trono do Senhor dos Magos</b><small id="chefe-status">Complete todos os reinos</small></span>
+    </button>
+  </div>
+
+  <h2 class="secao-titulo">Reinos por modalidade</h2>
+  <div id="reinos" class="reinos"></div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="tela-quiz" class="tela">
+  <header class="quiz-topo">
+    <button class="btn btn-icone" id="btn-abandonar" title="Sair da fase">✖</button>
+    <div class="quiz-progresso"><div id="quiz-progresso-preench"></div></div>
+    <div class="quiz-vidas" id="quiz-vidas" title="Cristais de mana"></div>
+  </header>
+  <div class="quiz-info">
+    <span id="quiz-local"></span>
+    <span id="quiz-combo" class="combo"></span>
+    <span class="quiz-pontos">💎 <b id="quiz-pontos">0</b></span>
+  </div>
+  <div class="timer"><div id="timer-preench"></div></div>
+  <div class="quiz-corpo">
+    <div class="cartao-questao">
+      <div class="questao-tipo" id="questao-tipo"></div>
+      <h2 id="questao-texto"></h2>
+      <div id="questao-opcoes" class="opcoes"></div>
+      <div class="quiz-acoes">
+        <button class="btn btn-secundario" id="btn-dica">🔮 Dica do Mago</button>
+        <button class="btn btn-primario" id="btn-confirmar-ordem" hidden>Confirmar ordem</button>
+        <button class="btn btn-secundario" id="btn-limpar-ordem" hidden>Limpar</button>
+      </div>
+    </div>
+  </div>
+  <div id="feedback" class="feedback" hidden>
+    <div class="feedback-titulo" id="feedback-titulo"></div>
+    <p id="feedback-texto"></p>
+    <button class="btn btn-primario" id="btn-continuar">Continuar ➜</button>
+  </div>
+</section>
+
+<!-- ============ CONQUISTAS ============ -->
+<section id="tela-conquistas" class="tela">
+  <header class="topo-simples">
+    <button class="btn btn-icone" data-ir="mapa">⬅</button>
+    <h2>🏅 Conquistas <small id="conq-contagem"></small></h2>
+  </header>
+  <div id="lista-conquistas" class="grade-conquistas"></div>
+</section>
+
+<!-- ============ RANKING ============ -->
+<section id="tela-ranking" class="tela">
+  <header class="topo-simples">
+    <button class="btn btn-icone" data-ir="mapa">⬅</button>
+    <h2>🏆 Ranking dos Magos</h2>
+  </header>
+  <p id="ranking-aviso" class="ranking-aviso"></p>
+  <div class="ranking-filtros">
+    <button class="btn btn-chip ativo" data-filtro="geral">Geral</button>
+    <button class="btn btn-chip" data-filtro="unidade">Minha unidade</button>
+  </div>
+  <div id="podio" class="podio"></div>
+  <ol id="lista-ranking" class="lista-ranking"></ol>
+</section>
+
+<!-- ============ MENTOR (sempre visível) ============ -->
+<aside id="mentor" class="mentor" hidden>
+  <div class="mentor-balao" id="mentor-balao"><b>Arquimago Licitus</b><span id="mentor-fala"></span></div>
+  <div class="mentor-figura" data-mago id="mentor-figura" title="Clique para ouvir um conselho"></div>
+</aside>
+
+<!-- ============ MODAL ============ -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-caixa" id="modal-caixa"></div>
+</div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<canvas id="confete" aria-hidden="true"></canvas>
+
+<script src="questions.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
