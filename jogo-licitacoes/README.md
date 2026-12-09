@@ -36,7 +36,7 @@ O ranking reúne **todos os usuários** que jogam nesse servidor. Os dados ficam
 | **Duelo Relâmpago** ⚡ | 60 segundos para acertar o máximo, com recorde pessoal |
 | **Ofensiva** 🔥 | Conta os dias seguidos de estudo |
 | **Trono do Senhor dos Magos** 👑 | Desafio final de 15 questões difíceis, liberado após concluir todos os reinos |
-| **31 conquistas** 🏅 | Combos, ofensivas, perfeição, domínio de cada modalidade, entre outras |
+| **32 conquistas** 🏅 | Combos, ofensivas, perfeição, domínio de cada modalidade, entre outras |
 | **Ranking** 🏆 | Pódio e lista de todos os jogadores, com filtro por unidade |
 | **Tipos de questão** | Múltipla escolha, verdadeiro ou falso e ordenar etapas |
 
