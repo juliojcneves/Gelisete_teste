@@ -94,7 +94,7 @@ function normalizarProg(p, avatar) {
 // ---------- Armazenamento / API ----------
 const LS = {
   get: (k, d = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-  set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } }
 };
 const chave = (nome) => nome.trim().toLowerCase().replace(/\s+/g, ' ');
 const hashLocal = (s) => { let h = 5381; for (const c of s) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(16); };
@@ -108,7 +108,63 @@ async function apiPost(rota, corpo) {
   return dados;
 }
 
+// ---------- Modo artefato (claude.ai): banco compartilhado ----------
+let artDb = null, artId = null;
+const temClaude = () => !!(window.claude && typeof window.claude.use === 'function');
+function detectarArtefato() {
+  if (!temClaude()) return Promise.resolve(false);
+  const tentativa = (async () => {
+    const db = await window.claude.use('db');
+    const user = await window.claude.use('user');
+    if (!db || !user) return false;
+    const id = await user.id();
+    if (!id) return false;
+    artDb = db; artId = id;
+    return true;
+  })().catch(() => false);
+  return Promise.race([tentativa, new Promise((r) => setTimeout(() => r(false), 12000))]);
+}
+async function carregarProgArtefato() {
+  try {
+    const snap = await artDb.collection('data/users/' + artId).doc('progresso').get();
+    return snap.exists ? { ...snap.data() } : null;
+  } catch { return null; }
+}
+let gravando = false, gravarDeNovo = false;
+async function gravarArtefato() {
+  if (gravando) { gravarDeNovo = true; return; }
+  gravando = true;
+  try {
+    const copia = JSON.parse(JSON.stringify(prog));
+    await artDb.collection('data/users/' + artId).doc('progresso').set({ ...copia, nomeJogador: sessao.nome, unidade: sessao.unidade || '' });
+    await artDb.doc('ranking/' + artId).set({
+      nome: sessao.nome, unidade: sessao.unidade || '', avatar: prog.avatar, pontos: prog.pontos, nivel: prog.nivel,
+      conquistas: prog.conquistas.length, estrelas: totalEstrelas(), atualizado: Date.now()
+    });
+  } catch (e) {
+    toast('Não foi possível salvar no ranking agora. Seu progresso segue salvo neste navegador.');
+  } finally {
+    gravando = false;
+    if (gravarDeNovo) { gravarDeNovo = false; gravarArtefato(); }
+  }
+}
+async function listaRankingArtefato() {
+  const q = await artDb.collection('ranking').orderBy('pontos', 'desc').limit(300).get();
+  return q.docs.map((d) => ({ ...d.data(), id: d.id }));
+}
+
 async function entrar(nome, unidade, pin, avatar) {
+  if (artDb) {
+    sessao = { nome, unidade, token: null, modo: 'artefato' };
+    const remoto = await carregarProgArtefato();
+    const local = LS.get('slm_prog_art_' + artId);
+    const melhor = remoto && (!local || (remoto.pontos || 0) >= (local.pontos || 0)) ? remoto : local;
+    prog = normalizarProg(melhor, avatar);
+    if (avatar) prog.avatar = avatar;
+    LS.set('slm_sessao', sessao);
+    salvar();
+    return;
+  }
   try {
     const d = await apiPost('/api/registrar', { nome, unidade, pin });
     sessao = { nome: d.nome, unidade: d.unidade || unidade, token: d.token, modo: 'online' };
@@ -136,6 +192,12 @@ let syncTimer = null;
 function salvar() {
   if (!sessao || !prog) return;
   prog.nivel = nivelDe(prog.pontos);
+  if (sessao.modo === 'artefato') {
+    LS.set('slm_prog_art_' + artId, prog);
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(gravarArtefato, 500);
+    return;
+  }
   LS.set('slm_prog_' + chave(sessao.nome), prog);
   if (sessao.modo === 'local') {
     const jogadores = LS.get('slm_jogadores', {});
@@ -167,7 +229,7 @@ function rankingLocal() {
   return Object.values(LS.get('slm_jogadores', {})).map((j) => ({ ...j, pontos: j.pontos || 0 })).sort((a, b) => b.pontos - a.pontos);
 }
 function atualizarPosicao(lista) {
-  const i = lista.findIndex((j) => chave(j.nome) === chave(sessao.nome));
+  const i = lista.findIndex((j) => sessao.modo === 'artefato' ? j.id === artId : chave(j.nome) === chave(sessao.nome));
   if (i >= 0) {
     prog.posicao = i + 1;
     if (!prog.melhorPosicao || prog.posicao < prog.melhorPosicao) prog.melhorPosicao = prog.posicao;
@@ -378,7 +440,10 @@ let filtroRanking = 'geral';
 async function renderRanking() {
   let lista = [];
   const aviso = $('#ranking-aviso');
-  if (sessao.modo === 'online') {
+  if (sessao.modo === 'artefato') {
+    try { lista = await listaRankingArtefato(); aviso.textContent = 'Ranking geral de todos os jogadores que abriram este jogo.'; }
+    catch { aviso.textContent = 'Não foi possível carregar o ranking agora. Tente novamente em instantes.'; }
+  } else if (sessao.modo === 'online') {
     try { const r = await fetch('/api/ranking'); lista = (await r.json()).ranking; aviso.textContent = 'Ranking geral de todos os jogadores. Atualizado em tempo real.'; }
     catch { aviso.textContent = 'Não foi possível carregar o ranking agora.'; }
   } else {
@@ -387,7 +452,7 @@ async function renderRanking() {
   }
   atualizarPosicao(lista);
   if (filtroRanking === 'unidade') lista = lista.filter((j) => chave(j.unidade || '') === chave(sessao.unidade || ''));
-  const eu = (j) => chave(j.nome) === chave(sessao.nome);
+  const eu = (j) => sessao.modo === 'artefato' ? j.id === artId : chave(j.nome) === chave(sessao.nome);
   const top = lista.slice(0, 3);
   const ordemPodio = [1, 0, 2];
   $('#podio').innerHTML = ordemPodio.filter((i) => top[i]).map((i) => {
@@ -761,7 +826,7 @@ function ligarEventos() {
     $('#login-erro').textContent = '';
     const nome = $('#in-nome').value.trim(), unidade = $('#in-unidade').value.trim(), pin = $('#in-pin').value.trim();
     if (nome.length < 3) return ($('#login-erro').textContent = 'Informe um nome com pelo menos 3 letras.');
-    if (!/^\d{4,8}$/.test(pin)) return ($('#login-erro').textContent = 'O PIN deve ter de 4 a 8 números.');
+    if (!artDb && !/^\d{4,8}$/.test(pin)) return ($('#login-erro').textContent = 'O PIN deve ter de 4 a 8 números.');
     try { await entrar(nome, unidade, pin, avatarSel); iniciarJogo(); }
     catch (err) { $('#login-erro').textContent = err.message; }
   };
@@ -816,8 +881,27 @@ function ligarEventos() {
 }
 
 async function restaurarSessao() {
+  if (temClaude()) {
+    $('#login-erro').textContent = '';
+    $('#login-status').textContent = '🔮 Conectando ao ranking dos magos...';
+    const ok = await detectarArtefato();
+    if (ok) {
+      $('#campo-pin').hidden = true; $('#in-pin').required = false;
+      $('#login-status').textContent = 'Conectado! Seu progresso e o ranking ficam salvos na sua conta.';
+      $('.aviso-login').textContent = 'Você é identificado pela sua conta: não precisa de PIN.';
+      const remoto = await carregarProgArtefato();
+      if (remoto && remoto.nomeJogador) {
+        sessao = { nome: remoto.nomeJogador, unidade: remoto.unidade || '', token: null, modo: 'artefato' };
+        const local = LS.get('slm_prog_art_' + artId);
+        prog = normalizarProg(local && (local.pontos || 0) > (remoto.pontos || 0) ? local : remoto);
+        return true;
+      }
+      return false;
+    }
+    $('#login-status').textContent = 'Sem conexão com o ranking compartilhado: jogando em modo local.';
+  }
   const s = LS.get('slm_sessao');
-  if (!s) return false;
+  if (!s || s.modo === 'artefato') return false;
   sessao = s;
   prog = normalizarProg(LS.get('slm_prog_' + chave(s.nome)));
   return true;
@@ -825,5 +909,6 @@ async function restaurarSessao() {
 
 montarCeu();
 ligarEventos();
-restaurarSessao().then((ok) => { if (ok) iniciarJogo(); else mostrarTela('login'); });
+mostrarTela('login');
+restaurarSessao().then((ok) => { if (ok) iniciarJogo(); });
 })();

@@ -61,3 +61,10 @@ equipe de licitações ou ao jurídico que valide o conteúdo com o texto vigent
 Cada jogador entra com nome e PIN numérico. O PIN é guardado com hash (scrypt) no servidor.
 É um controle simples, adequado para uso interno, e não para dados sensíveis.
 A pontuação é calculada no navegador, então um usuário técnico conseguiria manipulá-la.
+
+## Versão jogável online (artefato do Claude)
+
+O arquivo `dist/jogo.html` é o jogo inteiro num único HTML, gerado com `python3 build-artefato.py`.
+Quando aberto como artefato no claude.ai, o jogo usa o banco de dados do próprio artefato:
+cada jogador é identificado pela conta, sem PIN, e o ranking é compartilhado entre todos que
+abrirem o link. Fora do claude.ai, o mesmo arquivo funciona em modo local.

@@ -22,12 +22,13 @@
       <label>Unidade / Departamento
         <input id="in-unidade" maxlength="60" placeholder="Ex.: DR-MT — Compras">
       </label>
-      <label>PIN secreto (4 a 8 números)
+      <label id="campo-pin">PIN secreto (4 a 8 números)
         <input id="in-pin" inputmode="numeric" pattern="\d{4,8}" maxlength="8" required placeholder="••••">
       </label>
       <div class="avatar-escolha" id="avatar-escolha" role="radiogroup" aria-label="Escolha seu avatar"></div>
       <button class="btn btn-primario" type="submit">Iniciar jornada ✨</button>
       <p class="aviso-login">Já jogou? Use o mesmo nome e PIN para continuar seu progresso.</p>
+      <p id="login-status" class="aviso-login"></p>
       <p id="login-erro" class="erro" role="alert"></p>
     </form>
   </div>
@@ -53,6 +54,7 @@
     <nav class="hud-menu">
       <button class="btn btn-icone" data-ir="conquistas" title="Conquistas">🏅<span class="rotulo">Conquistas</span></button>
       <button class="btn btn-icone" data-ir="ranking" title="Ranking">🏆<span class="rotulo">Ranking</span></button>
+      <claude-share></claude-share>
       <button class="btn btn-icone" id="btn-som" title="Som">🔊</button>
       <button class="btn btn-icone" id="btn-sair" title="Sair">🚪</button>
     </nav>

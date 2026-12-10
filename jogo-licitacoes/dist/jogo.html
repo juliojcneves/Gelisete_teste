@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Jornada do Senhor dos Magos — Licitações Senac</title>
+<meta name="claude:search" content="Jogo educativo de perguntas sobre licitações e contratos no Senac, organizado em reinos por modalidade com fases, estrelas, conquistas e ranking de pontos. Um mago mentor acompanha o jogador, explica cada resposta e dá dicas. Estilo quiz gamificado com tema de fantasia noturna.">
+<style>
+:root {
+  --fundo: #0e0b1f;
+  --fundo2: #1a1440;
+  --painel: rgba(32, 25, 74, .88);
+  --borda: rgba(170, 150, 255, .25);
+  --texto: #f1edff;
+  --suave: #b7aee0;
+  --ouro: #ffd66b;
+  --roxo: #8b6cff;
+  --verde: #3ddc97;
+  --vermelho: #ff5d6c;
+  --raio: 16px;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: radial-gradient(ellipse at top, #2b1f6b 0%, var(--fundo2) 40%, var(--fundo) 100%) fixed;
+  color: var(--texto);
+  overflow-x: hidden;
+}
+#estrelas-fundo { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+#estrelas-fundo i { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; animation: piscar 3s infinite ease-in-out; }
+@keyframes piscar { 0%,100% { opacity: .15 } 50% { opacity: .9 } }
+
+.tela { display: none; position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 18px 18px 160px; }
+.tela.ativa { display: block; animation: surgir .35s ease; }
+@keyframes surgir { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+
+/* ---------- botões ---------- */
+.btn { border: 0; cursor: pointer; font: inherit; color: inherit; border-radius: 12px; transition: transform .1s, filter .2s, background .2s; }
+.btn:active { transform: scale(.96); }
+.btn:focus-visible { outline: 3px solid var(--ouro); outline-offset: 2px; }
+.btn-primario { background: linear-gradient(135deg, #ffcf4a, #ff9f2e); color: #2a1600; font-weight: 700; padding: 12px 22px; box-shadow: 0 4px 0 #b86a00; }
+.btn-primario:hover { filter: brightness(1.08); }
+.btn-secundario { background: rgba(255,255,255,.08); border: 1px solid var(--borda); padding: 10px 16px; }
+.btn-secundario:hover { background: rgba(255,255,255,.15); }
+.btn-secundario:disabled { opacity: .4; cursor: not-allowed; }
+.btn-icone { background: rgba(255,255,255,.08); border: 1px solid var(--borda); padding: 8px 12px; font-size: 18px; display: inline-flex; align-items: center; gap: 6px; }
+.btn-icone .rotulo { font-size: 13px; }
+.btn-chip { background: rgba(255,255,255,.06); border: 1px solid var(--borda); padding: 6px 14px; border-radius: 99px; }
+.btn-chip.ativo { background: var(--roxo); }
+
+/* ---------- login ---------- */
+#tela-login.ativa { padding-top: 110px; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding-bottom: 18px; }
+.login-caixa { background: var(--painel); border: 1px solid var(--borda); border-radius: 24px; padding: 28px; width: min(440px, 100%); text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.login-mago { width: 140px; height: 160px; margin: -90px auto 0; }
+.titulo-jogo { margin: 6px 0 4px; font-size: 22px; font-weight: 600; letter-spacing: .5px; }
+.titulo-jogo span { font-size: 32px; color: var(--ouro); text-shadow: 0 0 18px rgba(255, 214, 107, .5); }
+.subtitulo { color: var(--suave); margin: 0 0 18px; }
+#form-login label { display: block; text-align: left; font-size: 13px; color: var(--suave); margin-bottom: 12px; }
+#form-login input { display: block; width: 100%; margin-top: 4px; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--borda); background: rgba(0,0,0,.3); color: var(--texto); font-size: 15px; }
+#form-login input:focus { outline: 2px solid var(--roxo); }
+.avatar-escolha { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0 16px; }
+.avatar-escolha button { font-size: 24px; width: 46px; height: 46px; border-radius: 12px; background: rgba(255,255,255,.06); border: 2px solid transparent; cursor: pointer; }
+.avatar-escolha button.sel { border-color: var(--ouro); background: rgba(255, 214, 107, .15); }
+.aviso-login { font-size: 12px; color: var(--suave); margin: 12px 0 0; }
+.erro { color: var(--vermelho); min-height: 1em; font-size: 14px; }
+
+/* ---------- HUD ---------- */
+.hud { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; justify-content: space-between; background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); padding: 12px 16px; }
+.hud-jogador { display: flex; gap: 12px; align-items: center; }
+.hud-avatar { font-size: 34px; width: 54px; height: 54px; display: grid; place-items: center; background: rgba(255,255,255,.08); border-radius: 50%; border: 2px solid var(--ouro); }
+.hud-nome { font-weight: 700; }
+.hud-titulo { font-size: 12px; color: var(--ouro); }
+.barra-xp { position: relative; width: 200px; height: 14px; background: rgba(0,0,0,.4); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+#barra-xp-preench { height: 100%; width: 0; background: linear-gradient(90deg, #8b6cff, #4fd1ff); transition: width .6s; }
+#barra-xp-texto { position: absolute; inset: 0; font-size: 10px; text-align: center; line-height: 14px; }
+.hud-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat { background: rgba(0,0,0,.25); border-radius: 10px; padding: 6px 12px; font-size: 15px; }
+.hud-menu { display: flex; gap: 6px; }
+
+.modos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 16px 0; }
+.cartao-modo { display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px 16px; border-radius: var(--raio); border: 1px solid var(--borda); cursor: pointer; color: var(--texto); font: inherit; transition: transform .15s; }
+.cartao-modo:hover:not(:disabled) { transform: translateY(-3px); }
+.cartao-modo:disabled { opacity: .5; cursor: not-allowed; }
+.cartao-modo small { display: block; color: var(--suave); font-size: 12px; margin-top: 2px; }
+.modo-icone { font-size: 30px; }
+.diario { background: linear-gradient(135deg, #2a2f8a, #4b2a8a); }
+.relampago { background: linear-gradient(135deg, #8a4b12, #8a2a4b); }
+.chefe { background: linear-gradient(135deg, #6b5410, #3a2a6b); }
+
+.secao-titulo { font-size: 18px; color: var(--suave); font-weight: 600; margin: 22px 0 10px; }
+.reinos { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.reino { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); padding: 16px; position: relative; overflow: hidden; }
+.reino::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: var(--cor); }
+.reino.bloqueado { filter: grayscale(.85) brightness(.6); }
+.reino-cab { display: flex; gap: 12px; align-items: center; }
+.reino-icone { font-size: 34px; width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--cor) 25%, transparent); }
+.reino-nome { font-weight: 700; font-size: 16px; }
+.reino-mod { font-size: 12px; color: var(--suave); }
+.reino-progresso { font-size: 12px; color: var(--ouro); margin-top: 2px; }
+.fases { display: flex; gap: 10px; margin-top: 14px; }
+.fase { flex: 1; padding: 10px 6px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid var(--borda); text-align: center; cursor: pointer; color: var(--texto); font: inherit; }
+.fase:hover:not(:disabled) { background: color-mix(in srgb, var(--cor) 30%, transparent); }
+.fase:disabled { cursor: not-allowed; opacity: .55; }
+.fase b { display: block; font-size: 13px; }
+.fase .estrelas-fase { font-size: 14px; letter-spacing: 1px; margin-top: 4px; }
+.fase.proxima { border-color: var(--ouro); box-shadow: 0 0 14px rgba(255, 214, 107, .45); animation: pulsar 1.6s infinite; }
+@keyframes pulsar { 50% { box-shadow: 0 0 2px rgba(255, 214, 107, .1); } }
+.cadeado { position: absolute; top: 12px; right: 14px; font-size: 18px; }
+
+/* ---------- quiz ---------- */
+.quiz-topo { display: flex; align-items: center; gap: 12px; }
+.quiz-progresso { flex: 1; height: 14px; background: rgba(0,0,0,.4); border-radius: 99px; overflow: hidden; }
+#quiz-progresso-preench { height: 100%; width: 0; background: linear-gradient(90deg, var(--verde), #4fd1ff); transition: width .4s; }
+.quiz-vidas { font-size: 20px; letter-spacing: 2px; }
+.quiz-vidas .perdida { filter: grayscale(1); opacity: .3; }
+.quiz-info { display: flex; justify-content: space-between; align-items: center; margin: 12px 2px 6px; color: var(--suave); font-size: 14px; }
+.combo { font-weight: 800; color: var(--ouro); font-size: 16px; }
+.combo.estouro { animation: estouro .4s; }
+@keyframes estouro { 50% { transform: scale(1.5); } }
+.timer { height: 6px; background: rgba(0,0,0,.4); border-radius: 99px; overflow: hidden; }
+#timer-preench { height: 100%; width: 100%; background: var(--ouro); }
+#timer-preench.urgente { background: var(--vermelho); }
+.cartao-questao { background: var(--painel); border: 1px solid var(--borda); border-radius: 20px; padding: 22px; margin-top: 14px; }
+.questao-tipo { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--ouro); }
+#questao-texto { font-size: 20px; line-height: 1.4; margin: 8px 0 18px; font-weight: 600; }
+.opcoes { display: grid; gap: 10px; }
+.opcao { text-align: left; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,.06); border: 2px solid var(--borda); cursor: pointer; font: inherit; font-size: 16px; color: var(--texto); display: flex; gap: 12px; align-items: center; transition: background .15s, transform .1s; }
+.opcao:hover:not(:disabled) { background: rgba(139,108,255,.25); transform: translateX(3px); }
+.opcao .letra { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 8px; background: rgba(0,0,0,.35); font-weight: 700; }
+.opcao.certa { background: rgba(61,220,151,.25); border-color: var(--verde); }
+.opcao.errada { background: rgba(255,93,108,.25); border-color: var(--vermelho); animation: tremer .35s; }
+.opcao.eliminada { opacity: .25; text-decoration: line-through; }
+.opcao.escolhida-ordem { opacity: .45; }
+@keyframes tremer { 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }
+.vf { grid-template-columns: 1fr 1fr; }
+.vf .opcao { justify-content: center; font-size: 18px; font-weight: 700; }
+.ordem-alvo { min-height: 52px; border: 2px dashed var(--borda); border-radius: 14px; padding: 8px; display: grid; gap: 6px; margin-bottom: 12px; }
+.ordem-alvo:empty::before { content: "Clique nas etapas abaixo na ordem correta"; color: var(--suave); font-size: 14px; padding: 8px; }
+.ordem-item { padding: 10px 12px; border-radius: 10px; background: rgba(139,108,255,.25); font-size: 15px; }
+.ordem-item.certa { background: rgba(61,220,151,.3); }
+.ordem-item.errada { background: rgba(255,93,108,.3); }
+.quiz-acoes { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.feedback { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 18px 22px 22px; background: #1b1440; border-top: 4px solid var(--verde); box-shadow: 0 -10px 40px rgba(0,0,0,.5); animation: subir .3s ease; }
+.feedback.erro-fb { border-top-color: var(--vermelho); }
+.feedback > * { max-width: 1060px; margin-left: auto; margin-right: auto; }
+.feedback-titulo { font-weight: 800; font-size: 20px; }
+.feedback p { color: var(--suave); line-height: 1.5; margin: 6px auto 12px; padding-right: 180px; }
+@keyframes subir { from { transform: translateY(100%) } to { transform: none } }
+
+/* ---------- conquistas ---------- */
+.topo-simples { display: flex; align-items: center; gap: 12px; }
+.topo-simples h2 { margin: 0; }
+.topo-simples small { color: var(--suave); font-size: 14px; font-weight: 400; }
+.grade-conquistas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 18px; }
+.conquista { background: var(--painel); border: 1px solid var(--borda); border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center; }
+.conquista .ic { font-size: 32px; }
+.conquista b { display: block; }
+.conquista small { color: var(--suave); }
+.conquista.travada { filter: grayscale(1); opacity: .45; }
+.conquista.travada .ic { filter: blur(1px); }
+
+/* ---------- ranking ---------- */
+.ranking-aviso { color: var(--suave); font-size: 13px; }
+.ranking-filtros { display: flex; gap: 8px; margin: 10px 0 16px; }
+.podio { display: flex; justify-content: center; align-items: flex-end; gap: 12px; margin-bottom: 18px; }
+.podio-lugar { text-align: center; background: var(--painel); border: 1px solid var(--borda); border-radius: 14px 14px 0 0; padding: 12px; width: 150px; }
+.podio-lugar .av { font-size: 34px; }
+.podio-lugar .med { font-size: 26px; }
+.podio-lugar.p1 { min-height: 190px; border-color: var(--ouro); }
+.podio-lugar.p2 { min-height: 160px; }
+.podio-lugar.p3 { min-height: 135px; }
+.podio-lugar small { display: block; color: var(--suave); font-size: 11px; }
+.lista-ranking { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.lista-ranking li { display: grid; grid-template-columns: 46px 40px 1fr auto; align-items: center; gap: 8px; background: var(--painel); border: 1px solid var(--borda); border-radius: 12px; padding: 10px 14px; }
+.lista-ranking li.eu { border-color: var(--ouro); background: rgba(255, 214, 107, .12); }
+.lista-ranking .pos { font-weight: 800; color: var(--suave); }
+.lista-ranking .av { font-size: 24px; }
+.lista-ranking small { color: var(--suave); display: block; font-size: 12px; }
+.lista-ranking .pts { font-weight: 800; color: var(--ouro); }
+
+/* ---------- mentor ---------- */
+.mentor { position: fixed; right: 14px; bottom: 8px; z-index: 20; display: flex; align-items: flex-end; gap: 6px; pointer-events: none; }
+.mentor-figura { width: 110px; height: 130px; pointer-events: auto; cursor: pointer; animation: flutuar 3.5s ease-in-out infinite; }
+@keyframes flutuar { 50% { transform: translateY(-8px); } }
+.mentor-balao { pointer-events: auto; max-width: 320px; background: #fffaf0; color: #2a1d4a; border-radius: 16px 16px 4px 16px; padding: 10px 14px; font-size: 14px; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,.4); margin-bottom: 70px; transition: opacity .3s, transform .3s; }
+.mentor-balao b { display: block; font-size: 11px; color: #7c5cff; text-transform: uppercase; letter-spacing: 1px; }
+.mentor-balao.oculto { opacity: 0; transform: translateY(8px); }
+.feedback-aberto .mentor { bottom: 150px; }
+svg .olho { animation: piscar-olho 4s infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes piscar-olho { 0%, 92%, 100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
+svg .orbe { animation: brilho 2s ease-in-out infinite; }
+@keyframes brilho { 50% { opacity: .55; } }
+.mago-triste .boca-feliz, .mago-feliz .boca-triste, .boca-triste { display: none; }
+.mago-triste .boca-triste { display: inline; }
+.mago-feliz .orbe { fill: #7dffb8; }
+.mago-triste .orbe { fill: #ff8a95; }
+
+/* ---------- modal e toasts ---------- */
+.modal { position: fixed; inset: 0; z-index: 50; background: rgba(5, 3, 15, .75); display: grid; place-items: center; padding: 16px; }
+.modal[hidden] { display: none; }
+.modal-caixa { background: var(--painel); border: 1px solid var(--borda); border-radius: 24px; padding: 26px; width: min(480px, 100%); text-align: center; animation: surgir .3s; max-height: 90vh; overflow: auto; }
+.modal-caixa h2 { margin: 6px 0; }
+.modal-caixa p { color: var(--suave); line-height: 1.5; }
+.estrelas-grandes { font-size: 46px; letter-spacing: 6px; }
+.estrelas-grandes span { display: inline-block; animation: girar-estrela .6s backwards; }
+.estrelas-grandes span:nth-child(2) { animation-delay: .25s; }
+.estrelas-grandes span:nth-child(3) { animation-delay: .5s; }
+@keyframes girar-estrela { from { transform: scale(0) rotate(-180deg); } }
+.resumo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0; }
+.resumo div { background: rgba(0,0,0,.25); border-radius: 12px; padding: 10px; }
+.resumo b { display: block; font-size: 22px; color: var(--ouro); }
+.resumo small { color: var(--suave); }
+.modal-botoes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+.nova-conquista { background: rgba(255, 214, 107, .12); border: 1px solid var(--ouro); border-radius: 12px; padding: 8px; margin: 6px 0; font-size: 14px; }
+.toasts { position: fixed; top: 14px; right: 14px; z-index: 60; display: grid; gap: 8px; }
+.toast { background: linear-gradient(135deg, #ffcf4a, #ff9f2e); color: #2a1600; padding: 10px 18px; border-radius: 14px; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.4); animation: toast 3.2s forwards; }
+@keyframes toast { 0% { opacity: 0; transform: translateY(-20px) } 10%, 85% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(-20px) } }
+#confete { position: fixed; inset: 0; pointer-events: none; z-index: 70; width: 100%; height: 100%; }
+.pontos-flutuantes { position: fixed; z-index: 40; font-weight: 800; color: var(--ouro); font-size: 22px; pointer-events: none; animation: flutua-pts 1s forwards; text-shadow: 0 2px 6px #000; }
+@keyframes flutua-pts { to { transform: translateY(-60px); opacity: 0; } }
+
+@media (max-width: 720px) {
+  .hud-menu .rotulo { display: none; }
+  .barra-xp { width: 140px; }
+  #questao-texto { font-size: 17px; }
+  .reinos { grid-template-columns: 1fr; }
+  .mentor-figura { width: 76px; height: 92px; }
+  .mentor-balao { max-width: 220px; font-size: 13px; margin-bottom: 50px; }
+  .feedback p { padding-right: 0; }
+  .feedback-aberto .mentor { display: none; }
+  .podio-lugar { width: 30%; padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+[hidden] { display: none !important; }
+claude-share { display: inline-flex; align-items: center; }
+
+</style>
+</head>
+<body>
+<div id="estrelas-fundo" aria-hidden="true"></div>
+
+<!-- ============ TELA DE ENTRADA ============ -->
+<section id="tela-login" class="tela ativa">
+  <div class="login-caixa">
+    <div class="login-mago" data-mago></div>
+    <h1 class="titulo-jogo">A Jornada do<br><span>Senhor dos Magos</span></h1>
+    <p class="subtitulo">Domine as Licitações e Contratos do Senac<br><small>Resolução Senac nº 1.270/2024</small></p>
+    <form id="form-login" autocomplete="off">
+      <label>Seu nome de jogador
+        <input id="in-nome" maxlength="40" required placeholder="Ex.: Maria Souza">
+      </label>
+      <label>Unidade / Departamento
+        <input id="in-unidade" maxlength="60" placeholder="Ex.: DR-MT — Compras">
+      </label>
+      <label id="campo-pin">PIN secreto (4 a 8 números)
+        <input id="in-pin" inputmode="numeric" pattern="\d{4,8}" maxlength="8" required placeholder="••••">
+      </label>
+      <div class="avatar-escolha" id="avatar-escolha" role="radiogroup" aria-label="Escolha seu avatar"></div>
+      <button class="btn btn-primario" type="submit">Iniciar jornada ✨</button>
+      <p class="aviso-login">Já jogou? Use o mesmo nome e PIN para continuar seu progresso.</p>
+      <p id="login-status" class="aviso-login"></p>
+      <p id="login-erro" class="erro" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ MAPA ============ -->
+<section id="tela-mapa" class="tela">
+  <header class="hud">
+    <div class="hud-jogador">
+      <div class="hud-avatar" id="hud-avatar">🧙</div>
+      <div>
+        <div class="hud-nome" id="hud-nome"></div>
+        <div class="hud-titulo" id="hud-titulo"></div>
+        <div class="barra-xp"><div id="barra-xp-preench"></div><span id="barra-xp-texto"></span></div>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <div class="stat" title="Pontos totais">💎 <b id="hud-pontos">0</b></div>
+      <div class="stat" title="Ofensiva de dias seguidos">🔥 <b id="hud-ofensiva">0</b></div>
+      <div class="stat" title="Estrelas">⭐ <b id="hud-estrelas">0</b></div>
+      <div class="stat" title="Posição no ranking">🏆 <b id="hud-posicao">–</b></div>
+    </div>
+    <nav class="hud-menu">
+      <button class="btn btn-icone" data-ir="conquistas" title="Conquistas">🏅<span class="rotulo">Conquistas</span></button>
+      <button class="btn btn-icone" data-ir="ranking" title="Ranking">🏆<span class="rotulo">Ranking</span></button>
+      <claude-share></claude-share>
+      <button class="btn btn-icone" id="btn-som" title="Som">🔊</button>
+      <button class="btn btn-icone" id="btn-sair" title="Sair">🚪</button>
+    </nav>
+  </header>
+
+  <div class="modos">
+    <button class="cartao-modo diario" id="btn-diario">
+      <span class="modo-icone">🌙</span>
+      <span><b>Desafio Diário</b><small id="diario-status">7 questões · pontos em dobro</small></span>
+    </button>
+    <button class="cartao-modo relampago" id="btn-relampago">
+      <span class="modo-icone">⚡</span>
+      <span><b>Duelo Relâmpago</b><small id="relampago-status">60 segundos · acerte o máximo</small></span>
+    </button>
+    <button class="cartao-modo chefe" id="btn-chefe">
+      <span class="modo-icone">👑</span>
+      <span><b>Trono do Senhor dos Magos</b><small id="chefe-status">Complete todos os reinos</small></span>
+    </button>
+  </div>
+
+  <h2 class="secao-titulo">Reinos por modalidade</h2>
+  <div id="reinos" class="reinos"></div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="tela-quiz" class="tela">
+  <header class="quiz-topo">
+    <button class="btn btn-icone" id="btn-abandonar" title="Sair da fase">✖</button>
+    <div class="quiz-progresso"><div id="quiz-progresso-preench"></div></div>
+    <div class="quiz-vidas" id="quiz-vidas" title="Cristais de mana"></div>
+  </header>
+  <div class="quiz-info">
+    <span id="quiz-local"></span>
+    <span id="quiz-combo" class="combo"></span>
+    <span class="quiz-pontos">💎 <b id="quiz-pontos">0</b></span>
+  </div>
+  <div class="timer"><div id="timer-preench"></div></div>
+  <div class="quiz-corpo">
+    <div class="cartao-questao">
+      <div class="questao-tipo" id="questao-tipo"></div>
+      <h2 id="questao-texto"></h2>
+      <div id="questao-opcoes" class="opcoes"></div>
+      <div class="quiz-acoes">
+        <button class="btn btn-secundario" id="btn-dica">🔮 Dica do Mago</button>
+        <button class="btn btn-primario" id="btn-confirmar-ordem" hidden>Confirmar ordem</button>
+        <button class="btn btn-secundario" id="btn-limpar-ordem" hidden>Limpar</button>
+      </div>
+    </div>
+  </div>
+  <div id="feedback" class="feedback" hidden>
+    <div class="feedback-titulo" id="feedback-titulo"></div>
+    <p id="feedback-texto"></p>
+    <button class="btn btn-primario" id="btn-continuar">Continuar ➜</button>
+  </div>
+</section>
+
+<!-- ============ CONQUISTAS ============ -->
+<section id="tela-conquistas" class="tela">
+  <header class="topo-simples">
+    <button class="btn btn-icone" data-ir="mapa">⬅</button>
+    <h2>🏅 Conquistas <small id="conq-contagem"></small></h2>
+  </header>
+  <div id="lista-conquistas" class="grade-conquistas"></div>
+</section>
+
+<!-- ============ RANKING ============ -->
+<section id="tela-ranking" class="tela">
+  <header class="topo-simples">
+    <button class="btn btn-icone" data-ir="mapa">⬅</button>
+    <h2>🏆 Ranking dos Magos</h2>
+  </header>
+  <p id="ranking-aviso" class="ranking-aviso"></p>
+  <div class="ranking-filtros">
+    <button class="btn btn-chip ativo" data-filtro="geral">Geral</button>
+    <button class="btn btn-chip" data-filtro="unidade">Minha unidade</button>
+  </div>
+  <div id="podio" class="podio"></div>
+  <ol id="lista-ranking" class="lista-ranking"></ol>
+</section>
+
+<!-- ============ MENTOR (sempre visível) ============ -->
+<aside id="mentor" class="mentor" hidden>
+  <div class="mentor-balao" id="mentor-balao"><b>Arquimago Licitus</b><span id="mentor-fala"></span></div>
+  <div class="mentor-figura" data-mago id="mentor-figura" title="Clique para ouvir um conselho"></div>
+</aside>
+
+<!-- ============ MODAL ============ -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-caixa" id="modal-caixa"></div>
+</div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<canvas id="confete" aria-hidden="true"></canvas>
+
+<script>
+/*
+ * Banco de desafios — "A Jornada do Senhor dos Magos"
+ * Tema: Licitações e Contratos no Senac — Resolução Senac nº 1.270/2024
+ *
+ * COMO EDITAR
+ *  - Cada reino corresponde a uma modalidade/tema do Regulamento.
+ *  - Cada questão tem: dif (1, 2 ou 3 = fase), tipo ('mc' múltipla escolha,
+ *    'vf' verdadeiro/falso, 'ordem' colocar etapas em ordem), q (enunciado),
+ *    op (opções), r (resposta) e exp (explicação dada pelo Mago).
+ *  - Em 'mc', r = índice da opção correta (começa em 0).
+ *  - Em 'vf', r = true ou false.
+ *  - Em 'ordem', op já deve estar na ORDEM CORRETA (o jogo embaralha).
+ *
+ * IMPORTANTE: valores monetários do Regulamento são revistos periodicamente.
+ * Por isso o jogo evita cobrar valores-limite exatos. Antes de usar o jogo em
+ * treinamentos oficiais, peça à equipe de licitações/jurídico do seu
+ * Departamento Regional para validar o conteúdo com o texto vigente.
+ */
+window.REINOS = [
+  {
+    id: 'principios',
+    nome: 'Vale dos Princípios',
+    modalidade: 'Fundamentos',
+    icone: '📜',
+    cor: '#7c5cff',
+    intro: 'Todo grande mago começa pelos fundamentos. Aqui você aprende por que o Senac licita, quais regras seguir e quais princípios guiam cada escolha.',
+    questoes: [
+      { dif: 1, tipo: 'mc', q: 'Qual norma traz o Regulamento de Licitações e Contratos do Senac atualmente em vigor?', op: ['Lei nº 14.133/2021', 'Resolução Senac nº 1.270/2024', 'Lei nº 8.666/1993', 'Decreto nº 10.024/2019'], r: 1, exp: 'O Senac, como entidade do Sistema S, segue regulamento próprio. O atual é a Resolução Senac nº 1.270/2024, aprovada junto com a Resolução Sesc nº 1.593/2024.' },
+      { dif: 1, tipo: 'vf', q: 'Por ser entidade do Sistema S, o Senac não está obrigado a seguir os procedimentos da Lei nº 14.133/2021, mas deve observar seu regulamento próprio e os princípios da Administração Pública.', r: true, exp: 'Exato! Os serviços sociais autônomos têm regulamentos próprios de licitação, sempre respeitando princípios como legalidade, impessoalidade, moralidade, publicidade e isonomia.' },
+      { dif: 1, tipo: 'mc', q: 'A Resolução Senac nº 1.270/2024 substituiu qual regulamento anterior?', op: ['Resolução Senac nº 958/2012', 'Resolução Senac nº 1.000/2015', 'Portaria MEC nº 958/2012', 'Lei nº 10.520/2002'], r: 0, exp: 'Antes da 1.270/2024, as licitações do Senac seguiam a Resolução nº 958/2012 e suas alterações.' },
+      { dif: 1, tipo: 'mc', q: 'Qual das opções NÃO é um princípio que orienta as licitações do Senac?', op: ['Isonomia (igualdade)', 'Julgamento objetivo', 'Preferência pessoal do gestor', 'Vinculação ao instrumento convocatório'], r: 2, exp: 'Preferência pessoal fere a impessoalidade! A escolha deve ser objetiva, com base nos critérios definidos no edital.' },
+      { dif: 1, tipo: 'vf', q: 'O princípio da publicidade exige que os atos da licitação sejam divulgados, permitindo o controle por qualquer interessado.', r: true, exp: 'Correto. Transparência é essencial: editais, resultados e atos relevantes devem ser públicos.' },
+      { dif: 2, tipo: 'mc', q: 'O princípio da "vinculação ao instrumento convocatório" significa que:', op: ['O Senac pode mudar as regras após abrir as propostas', 'Senac e licitantes ficam presos às regras do edital', 'O licitante escolhe qual regra quer cumprir', 'O edital serve apenas de referência'], r: 1, exp: 'O edital é a "lei interna" da licitação: obriga o Senac e os licitantes. Mudanças exigem nova divulgação.' },
+      { dif: 2, tipo: 'mc', q: 'Dividir uma compra em várias pequenas para fugir da modalidade adequada ou para enquadrar em dispensa por valor é chamado de:', op: ['Planejamento', 'Fracionamento indevido', 'Registro de preços', 'Parcelamento técnico'], r: 1, exp: 'Fracionamento indevido é vedado. O planejamento deve considerar o total da necessidade do exercício para definir a modalidade correta.' },
+      { dif: 2, tipo: 'vf', q: 'Os valores-limite previstos no Regulamento são fixos e nunca podem ser atualizados.', r: false, exp: 'Falso. O Regulamento prevê revisão periódica dos valores monetários. Por isso, consulte sempre a tabela vigente!' },
+      { dif: 2, tipo: 'mc', q: 'Julgamento objetivo significa que a escolha do vencedor deve se basear em:', op: ['Critérios previamente definidos no edital', 'Simpatia pela empresa', 'Indicação de um diretor', 'Tempo de mercado da empresa, sempre'], r: 0, exp: 'O critério de julgamento (ex.: menor preço, técnica e preço) é definido antes, no edital, e aplicado igualmente a todos.' },
+      { dif: 3, tipo: 'ordem', q: 'Coloque em ordem as etapas gerais de uma contratação:', op: ['Identificação da necessidade e planejamento', 'Elaboração do termo de referência/projeto e pesquisa de preços', 'Publicação do edital', 'Julgamento e habilitação', 'Homologação e adjudicação', 'Assinatura e gestão do contrato'], exp: 'Planejar bem é metade da vitória: necessidade → especificação e preços → edital → julgamento → homologação → contrato.' },
+      { dif: 3, tipo: 'mc', q: 'Qual a melhor descrição de "isonomia" na licitação?', op: ['Tratar todos os licitantes de forma igual, sem favorecimentos', 'Dar vantagem a empresas locais sempre', 'Permitir que apenas grandes empresas participem', 'Escolher quem já contratou antes'], r: 0, exp: 'Isonomia é tratar igualmente os licitantes em situações iguais, assegurando competição justa.' },
+      { dif: 3, tipo: 'vf', q: 'Uma pesquisa de preços bem feita ajuda a definir o valor estimado, a modalidade adequada e a identificar propostas inexequíveis ou com sobrepreço.', r: true, exp: 'Exato. A pesquisa de preços é a base da estimativa e da análise de aceitabilidade das propostas.' }
+    ]
+  },
+  {
+    id: 'pregao',
+    nome: 'Torre do Pregão',
+    modalidade: 'Pregão',
+    icone: '🔨',
+    cor: '#ff8a3d',
+    intro: 'O Pregão é a modalidade mais usada no dia a dia do Senac. Aqui reinam os lances, a disputa e a agilidade!',
+    questoes: [
+      { dif: 1, tipo: 'mc', q: 'O pregão é a modalidade indicada para a aquisição de:', op: ['Bens e serviços comuns', 'Obras de grande complexidade exclusivamente', 'Trabalhos artísticos com prêmio', 'Venda de bens inservíveis'], r: 0, exp: 'Pregão é para bens e serviços comuns: aqueles cujos padrões de desempenho e qualidade podem ser objetivamente definidos no edital por especificações usuais de mercado.' },
+      { dif: 1, tipo: 'mc', q: 'Quem conduz a sessão do pregão?', op: ['O pregoeiro, com apoio da equipe', 'O licitante mais antigo', 'O auditor externo', 'Qualquer empregado presente'], r: 0, exp: 'O pregoeiro conduz o certame: recebe propostas, conduz os lances, negocia, analisa a aceitabilidade e a habilitação.' },
+      { dif: 1, tipo: 'vf', q: 'No pregão, após as propostas iniciais, os licitantes podem oferecer lances sucessivos para reduzir o preço.', r: true, exp: 'Sim! A fase de lances é o coração do pregão e gera economia.' },
+      { dif: 1, tipo: 'mc', q: 'Qual forma de pregão é a mais utilizada atualmente pelos Departamentos Regionais do Senac?', op: ['Pregão eletrônico', 'Pregão por carta', 'Pregão por telefone', 'Pregão verbal sem registro'], r: 0, exp: 'O pregão eletrônico amplia a competitividade e a transparência, e é a forma predominante nos editais do Senac.' },
+      { dif: 1, tipo: 'mc', q: 'Qual é o critério de julgamento típico do pregão?', op: ['Menor preço (ou maior desconto)', 'Melhor técnica', 'Maior lance', 'Sorteio'], r: 0, exp: 'Como os objetos são comuns, o pregão julga pelo menor preço ou maior desconto, respeitadas as especificações do edital.' },
+      { dif: 2, tipo: 'vf', q: 'No pregão, a análise da habilitação é feita, em regra, apenas do licitante classificado em primeiro lugar após a fase de lances.', r: true, exp: 'Correto. A "inversão de fases" torna o pregão mais ágil: julga-se primeiro o preço e depois se verifica a habilitação do melhor colocado.' },
+      { dif: 2, tipo: 'mc', q: 'Após a fase de lances, o pregoeiro pode:', op: ['Negociar diretamente com o melhor classificado para obter preço melhor', 'Aumentar o valor da proposta vencedora', 'Desclassificar todos sem motivo', 'Trocar as especificações do objeto'], r: 0, exp: 'A negociação com o primeiro colocado busca um preço ainda mais vantajoso, sem alterar as condições do edital.' },
+      { dif: 2, tipo: 'mc', q: 'Se o primeiro colocado for inabilitado, o pregoeiro deve:', op: ['Cancelar o pregão imediatamente', 'Convocar o próximo classificado, na ordem', 'Contratar o inabilitado mesmo assim', 'Fazer um sorteio'], r: 1, exp: 'Segue-se a ordem de classificação: analisa-se a proposta e a habilitação do próximo colocado, podendo negociar com ele.' },
+      { dif: 2, tipo: 'mc', q: 'Em editais de pregão do Senac, qual é o prazo usual para apresentar as razões de recurso após a manifestação de intenção?', op: ['2 dias úteis', '30 dias corridos', '6 meses', 'Não há recurso no pregão'], r: 0, exp: 'Os editais com base na Resolução 1.270/2024 costumam prever 2 dias úteis para as razões e igual prazo para contrarrazões. Confira sempre o edital!' },
+      { dif: 3, tipo: 'ordem', q: 'Ordene as etapas de uma sessão de pregão eletrônico:', op: ['Abertura e análise inicial das propostas', 'Fase de lances', 'Negociação com o melhor classificado', 'Aceitação da proposta e análise da habilitação', 'Manifestação de intenção de recurso', 'Adjudicação e homologação'], exp: 'Propostas → lances → negociação → aceitação/habilitação → recursos → adjudicação e homologação.' },
+      { dif: 3, tipo: 'vf', q: 'Uma proposta com preço manifestamente inexequível pode ser desclassificada, desde que se dê ao licitante oportunidade de demonstrar a exequibilidade.', r: true, exp: 'Correto. Antes de desclassificar por inexequibilidade, é boa prática (e garante o contraditório) permitir que o licitante comprove que consegue cumprir.' },
+      { dif: 3, tipo: 'mc', q: 'Uma unidade quer comprar notebooks com configuração padrão de mercado. A modalidade mais adequada é:', op: ['Pregão', 'Concurso', 'Leilão', 'Diálogo competitivo'], r: 0, exp: 'Notebooks com especificação usual de mercado são bens comuns: pregão (de preferência eletrônico).' },
+      { dif: 3, tipo: 'mc', q: 'Qual atitude do pregoeiro fere a isonomia?', op: ['Aplicar o mesmo prazo de diligência a todos', 'Aceitar documento fora do prazo apenas de uma empresa amiga', 'Registrar todos os atos em ata', 'Negociar com o primeiro colocado'], r: 1, exp: 'Tratamento diferenciado sem previsão no edital fere isonomia e vinculação ao instrumento convocatório.' }
+    ]
+  },
+  {
+    id: 'concorrencia',
+    nome: 'Cidadela da Concorrência',
+    modalidade: 'Concorrência',
+    icone: '🏰',
+    cor: '#3aa0ff',
+    intro: 'A Concorrência é a modalidade mais ampla: aberta a quaisquer interessados e usada para contratações de maior vulto ou complexidade.',
+    questoes: [
+      { dif: 1, tipo: 'mc', q: 'A concorrência caracteriza-se por:', op: ['Ser aberta a quaisquer interessados que comprovem os requisitos do edital', 'Ser restrita a três convidados', 'Destinar-se apenas à venda de bens', 'Não exigir edital'], r: 0, exp: 'Na concorrência, qualquer interessado que atenda às exigências do edital pode participar: é a modalidade de maior amplitude.' },
+      { dif: 1, tipo: 'vf', q: 'A concorrência pode ser utilizada para contratações de qualquer valor.', r: true, exp: 'Sim. Por ser a modalidade mais ampla, a concorrência cabe em qualquer valor, sendo obrigatória acima dos limites das modalidades mais simples.' },
+      { dif: 1, tipo: 'mc', q: 'Em uma grande obra de engenharia para uma nova unidade do Senac, a modalidade normalmente aplicável é:', op: ['Concorrência', 'Leilão', 'Concurso', 'Credenciamento'], r: 0, exp: 'Obras e serviços de engenharia de maior vulto costumam seguir a concorrência (ou o diálogo competitivo, em casos de soluções inovadoras).' },
+      { dif: 1, tipo: 'mc', q: 'Qual critério de julgamento é adequado quando a qualidade técnica é decisiva, como em serviços intelectuais?', op: ['Técnica e preço', 'Maior lance', 'Sorteio', 'Ordem de chegada'], r: 0, exp: 'Técnica e preço (ou melhor técnica) valoriza a qualidade quando ela é determinante para o resultado.' },
+      { dif: 2, tipo: 'mc', q: 'O que é habilitação?', op: ['Verificação de que o licitante tem condições jurídicas, fiscais, técnicas e econômicas de cumprir o contrato', 'A escolha do menor preço', 'A assinatura do contrato', 'O pagamento da nota fiscal'], r: 0, exp: 'Habilitação comprova que o licitante tem capacidade para executar o objeto: habilitação jurídica, regularidade fiscal, qualificação técnica e econômico-financeira.' },
+      { dif: 2, tipo: 'vf', q: 'O edital pode exigir documentos de habilitação desnecessários ou desproporcionais ao objeto, para filtrar empresas.', r: false, exp: 'Falso! Exigências excessivas restringem a competição. Devem ser pertinentes e proporcionais ao objeto.' },
+      { dif: 2, tipo: 'mc', q: 'Qual documento comprova a qualificação técnica de uma empresa?', op: ['Atestado de capacidade técnica', 'Certidão de casamento do sócio', 'Foto da fachada', 'Cartão de visita'], r: 0, exp: 'Atestados de capacidade técnica demonstram que a empresa já executou objeto semelhante.' },
+      { dif: 2, tipo: 'mc', q: 'A homologação é o ato que:', op: ['Confirma a regularidade do procedimento pela autoridade competente', 'Abre as propostas', 'Recebe as impugnações', 'Define o objeto'], r: 0, exp: 'A autoridade competente homologa o resultado após verificar a legalidade de todo o procedimento.' },
+      { dif: 3, tipo: 'vf', q: 'Qualquer interessado pode impugnar o edital dentro do prazo previsto, quando entender que há irregularidade.', r: true, exp: 'Correto. A impugnação é instrumento de controle e permite corrigir falhas antes da disputa.' },
+      { dif: 3, tipo: 'mc', q: 'Se uma alteração no edital afetar a formulação das propostas, o Senac deve:', op: ['Divulgar a alteração e reabrir o prazo', 'Manter a data e não avisar ninguém', 'Avisar só quem já comprou o edital', 'Ignorar a alteração'], r: 0, exp: 'Alterações que impactam as propostas exigem nova divulgação e reabertura do prazo, em respeito à publicidade e à isonomia.' },
+      { dif: 3, tipo: 'mc', q: 'Uma licitação em que nenhum interessado aparece é chamada de:', op: ['Deserta', 'Fracassada', 'Revogada', 'Anulada'], r: 0, exp: 'Deserta = ninguém compareceu. Fracassada = houve participantes, mas todos foram inabilitados ou desclassificados.' },
+      { dif: 3, tipo: 'mc', q: 'A diferença entre revogação e anulação é que:', op: ['Revogação decorre de interesse/conveniência; anulação decorre de ilegalidade', 'São a mesma coisa', 'Anulação é por conveniência; revogação por ilegalidade', 'Nenhuma das duas existe no Senac'], r: 0, exp: 'Revoga-se por razões de conveniência e oportunidade (fato superveniente); anula-se por vício de legalidade.' }
+    ]
+  },
+  {
+    id: 'concurso',
+    nome: 'Ateliê do Concurso',
+    modalidade: 'Concurso',
+    icone: '🎨',
+    cor: '#ff5fa2',
+    intro: 'No Concurso, a criatividade é a magia! É a modalidade para escolher trabalhos técnicos, científicos ou artísticos.',
+    questoes: [
+      { dif: 1, tipo: 'mc', q: 'O concurso é a modalidade destinada a:', op: ['Escolha de trabalho técnico, científico ou artístico, mediante prêmio ou remuneração', 'Compra de papel A4', 'Venda de veículos usados', 'Contratação de limpeza'], r: 0, exp: 'Concurso seleciona trabalhos técnicos, científicos ou artísticos, com prêmio ou remuneração ao vencedor.' },
+      { dif: 1, tipo: 'mc', q: 'Qual situação combina com o concurso?', op: ['Escolher o projeto arquitetônico de um novo centro de educação profissional', 'Comprar cadeiras escolares', 'Vender móveis inservíveis', 'Contratar vigilância'], r: 0, exp: 'Projetos arquitetônicos, logomarcas e trabalhos criativos são exemplos clássicos de concurso.' },
+      { dif: 1, tipo: 'vf', q: 'No concurso, as regras, o prêmio e os critérios de avaliação devem constar do edital/regulamento do concurso.', r: true, exp: 'Sim! Os critérios devem ser conhecidos previamente por todos os participantes.' },
+      { dif: 2, tipo: 'mc', q: 'Quem normalmente julga os trabalhos de um concurso?', op: ['Comissão especial com membros de reconhecida qualificação na área', 'O próprio participante', 'Votação aberta sem critério', 'O fornecedor mais barato'], r: 0, exp: 'Uma comissão qualificada avalia os trabalhos com base nos critérios do edital.' },
+      { dif: 2, tipo: 'vf', q: 'No concurso, o critério de julgamento principal é o menor preço.', r: false, exp: 'Falso. No concurso o que se avalia é a qualidade do trabalho técnico, científico ou artístico; o prêmio já é previamente fixado.' },
+      { dif: 2, tipo: 'mc', q: 'Em um concurso de projeto, é comum o edital prever que:', op: ['O vencedor ceda ao Senac os direitos patrimoniais sobre o trabalho premiado', 'O Senac pague a todos os participantes o mesmo valor', 'Não haja divulgação do resultado', 'O projeto vencedor seja escolhido por sorteio'], r: 0, exp: 'A cessão de direitos permite ao Senac utilizar o trabalho premiado conforme previsto no edital.' },
+      { dif: 3, tipo: 'mc', q: 'Uma regional quer escolher o melhor vídeo institucional produzido por estudantes, com premiação. Modalidade?', op: ['Concurso', 'Pregão', 'Leilão', 'Concorrência por menor preço'], r: 0, exp: 'Trabalho artístico com premiação = concurso.' },
+      { dif: 3, tipo: 'vf', q: 'O prêmio ou a remuneração do concurso pode ser definido depois de conhecidos os trabalhos.', r: false, exp: 'Falso. O prêmio/remuneração deve ser fixado previamente no edital, garantindo isonomia e transparência.' },
+      { dif: 3, tipo: 'ordem', q: 'Ordene as etapas de um concurso:', op: ['Publicação do edital com regras e prêmio', 'Inscrição e entrega dos trabalhos', 'Avaliação pela comissão julgadora', 'Divulgação do resultado e prazo de recurso', 'Homologação e pagamento do prêmio'], exp: 'Edital → inscrições → julgamento → resultado e recursos → homologação e premiação.' }
+    ]
+  },
+  {
+    id: 'leilao',
+    nome: 'Salão do Leilão',
+    modalidade: 'Leilão',
+    icone: '⚖️',
+    cor: '#ffd23f',
+    intro: 'No Leilão o jogo se inverte: o Senac é quem vende! Use esta modalidade para alienar bens.',
+    questoes: [
+      { dif: 1, tipo: 'mc', q: 'O leilão é a modalidade utilizada para:', op: ['Alienação (venda) de bens', 'Compra de serviços comuns', 'Escolha de trabalho artístico', 'Contratação de obras'], r: 0, exp: 'Leilão serve para vender bens (por exemplo, móveis, equipamentos ou veículos inservíveis, ou imóveis).' },
+      { dif: 1, tipo: 'mc', q: 'Qual é o critério de julgamento do leilão?', op: ['Maior lance', 'Menor preço', 'Técnica e preço', 'Melhor técnica'], r: 0, exp: 'Vence quem oferecer o maior lance, igual ou superior ao valor de avaliação.' },
+      { dif: 1, tipo: 'vf', q: 'Antes do leilão, os bens devem ser avaliados para definir o valor mínimo.', r: true, exp: 'A avaliação prévia protege o patrimônio do Senac e evita vendas abaixo do valor justo.' },
+      { dif: 2, tipo: 'mc', q: 'Uma unidade do Senac tem 15 computadores obsoletos que não servem mais. O caminho correto para vendê-los é:', op: ['Leilão, após avaliação e declaração de inservibilidade', 'Doação ao primeiro que pedir sem registro', 'Pregão de compra', 'Concurso artístico'], r: 0, exp: 'Bens inservíveis devem ser avaliados e, havendo interesse em vender, alienados por leilão (observadas as normas internas de patrimônio).' },
+      { dif: 2, tipo: 'vf', q: 'No leilão, um lance inferior ao valor de avaliação deve ser aceito se for o único.', r: false, exp: 'Falso. Os lances devem ser iguais ou superiores ao valor mínimo de avaliação fixado no edital.' },
+      { dif: 2, tipo: 'mc', q: 'Quem conduz o leilão?', op: ['Leiloeiro (oficial ou empregado designado)', 'O comprador', 'O fornecedor do bem', 'Ninguém, é automático'], r: 0, exp: 'O leilão é conduzido por leiloeiro oficial ou por empregado designado, conforme o edital.' },
+      { dif: 3, tipo: 'vf', q: 'O edital do leilão deve descrever os bens, informar onde podem ser vistoriados e as condições de pagamento e retirada.', r: true, exp: 'A descrição clara e a possibilidade de vistoria evitam conflitos e dão transparência.' },
+      { dif: 3, tipo: 'mc', q: 'Se o arrematante não paga o valor no prazo, o que é usual?', op: ['Perda do direito ao bem e aplicação das penalidades do edital', 'Entrega do bem mesmo assim', 'Redução automática do preço', 'Prorrogação infinita'], r: 0, exp: 'O edital prevê consequências: perda do direito, eventual perda de sinal e sanções.' },
+      { dif: 3, tipo: 'ordem', q: 'Ordene as etapas de um leilão:', op: ['Declaração de inservibilidade/desinteresse no bem', 'Avaliação do bem', 'Publicação do edital', 'Sessão de lances', 'Pagamento e retirada do bem'], exp: 'Inservibilidade → avaliação → edital → lances → pagamento e retirada.' }
+    ]
+  },
+  {
+    id: 'dialogo',
+    nome: 'Labirinto do Diálogo Competitivo',
+    modalidade: 'Diálogo Competitivo',
+    icone: '💬',
+    cor: '#2ed3a1',
+    intro: 'Uma das novidades do Regulamento de 2024! O Diálogo Competitivo serve para quando o Senac sabe o problema, mas ainda não conhece a melhor solução.',
+    questoes: [
+      { dif: 1, tipo: 'vf', q: 'O diálogo competitivo é uma modalidade prevista no Regulamento de Licitações do Senac (Resolução nº 1.270/2024).', r: true, exp: 'Sim! O diálogo competitivo foi incorporado no novo Regulamento e vem sendo detalhado em normas regionais.' },
+      { dif: 1, tipo: 'mc', q: 'O diálogo competitivo é indicado para:', op: ['Obras, serviços de engenharia e soluções tecnológicas ou inovadoras', 'Compra de material de escritório', 'Venda de bens inservíveis', 'Premiação de trabalhos artísticos'], r: 0, exp: 'É a modalidade para objetos complexos/inovadores, em que o Senac precisa dialogar com o mercado para chegar à melhor solução.' },
+      { dif: 1, tipo: 'mc', q: 'Com quem o Senac dialoga no diálogo competitivo?', op: ['Com licitantes previamente selecionados', 'Com qualquer pessoa, sem registro', 'Apenas com o atual fornecedor', 'Com ninguém'], r: 0, exp: 'Os diálogos ocorrem com licitantes previamente selecionados por critérios objetivos.' },
+      { dif: 2, tipo: 'mc', q: 'Qual situação melhor justifica o diálogo competitivo?', op: ['Desenvolver uma plataforma inovadora de ensino adaptativo, sem solução pronta no mercado', 'Comprar 500 resmas de papel', 'Vender um carro antigo', 'Contratar serviço de cópias comum'], r: 0, exp: 'Quando a solução precisa ser construída/definida junto com o mercado, o diálogo competitivo é o caminho.' },
+      { dif: 2, tipo: 'vf', q: 'Durante a fase de diálogo, o Senac pode revelar a outros licitantes as soluções e informações sigilosas propostas por um concorrente.', r: false, exp: 'Falso! As informações e soluções de cada participante devem ser preservadas, sob pena de quebra de isonomia e sigilo.' },
+      { dif: 2, tipo: 'mc', q: 'Após encerrar o diálogo e definir a solução, o que acontece?', op: ['Os licitantes apresentam propostas finais com base na solução definida', 'O Senac contrata diretamente sem propostas', 'O processo vira leilão', 'O vencedor é sorteado'], r: 0, exp: 'Encerrada a fase de diálogo, abre-se a fase competitiva, com propostas finais e julgamento objetivo.' },
+      { dif: 3, tipo: 'ordem', q: 'Ordene as fases do diálogo competitivo:', op: ['Divulgação do edital com a necessidade e critérios de pré-seleção', 'Pré-seleção dos licitantes', 'Fase de diálogo para identificar a solução', 'Apresentação das propostas finais', 'Julgamento e contratação'], exp: 'Necessidade → pré-seleção → diálogos → propostas finais → julgamento.' },
+      { dif: 3, tipo: 'vf', q: 'As reuniões da fase de diálogo devem ser registradas (atas/gravações) para garantir transparência e controle.', r: true, exp: 'Registrar os diálogos garante rastreabilidade e permite o controle posterior.' },
+      { dif: 3, tipo: 'mc', q: 'Por que o diálogo competitivo NÃO é adequado para compras simples?', op: ['Porque é um procedimento complexo e mais longo, pensado para soluções que o Senac ainda não sabe definir', 'Porque é proibido comprar no Senac', 'Porque só serve para leilões', 'Porque não tem competição'], r: 0, exp: 'Para objetos simples e bem definidos, o pregão é mais ágil e eficiente.' }
+    ]
+  },
+  {
+    id: 'direta',
+    nome: 'Floresta da Contratação Direta',
+    modalidade: 'Dispensa e Inexigibilidade',
+    icone: '🌲',
+    cor: '#5fbf3b',
+    intro: 'Cuidado, aventureiro: nesta floresta não há licitação, mas há muitas armadilhas! Dispensa e inexigibilidade exigem justificativa sólida.',
+    questoes: [
+      { dif: 1, tipo: 'mc', q: 'Qual a diferença básica entre dispensa e inexigibilidade?', op: ['Na dispensa a competição é possível, mas o Regulamento autoriza não licitar; na inexigibilidade a competição é inviável', 'São sinônimos', 'Na dispensa a competição é inviável; na inexigibilidade é possível', 'Nenhuma das duas precisa de justificativa'], r: 0, exp: 'Dispensa: poderia licitar, mas o Regulamento permite não fazê-lo. Inexigibilidade: não há como competir.' },
+      { dif: 1, tipo: 'vf', q: 'Toda contratação direta (dispensa ou inexigibilidade) precisa de processo formal, com justificativa e demonstração de que o preço é compatível com o mercado.', r: true, exp: 'Exato. Contratação direta não é contratação informal: exige justificativa, razão da escolha do fornecedor e do preço.' },
+      { dif: 1, tipo: 'mc', q: 'Contratar um fornecedor exclusivo, comprovadamente o único capaz de fornecer o produto, é hipótese de:', op: ['Inexigibilidade', 'Dispensa por valor', 'Leilão', 'Concurso'], r: 0, exp: 'Fornecedor exclusivo torna a competição inviável → inexigibilidade, com comprovação idônea da exclusividade.' },
+      { dif: 1, tipo: 'mc', q: 'Compra de pequeno valor, abaixo do limite previsto no Regulamento, normalmente se enquadra em:', op: ['Dispensa por valor', 'Inexigibilidade', 'Diálogo competitivo', 'Leilão'], r: 0, exp: 'O Regulamento autoriza dispensa para contratações de pequeno valor, com limites revistos periodicamente. Atenção ao fracionamento!' },
+      { dif: 2, tipo: 'mc', q: 'Uma enchente danificou a unidade e há risco à segurança dos alunos. Contratar reparos urgentes sem licitação pode ser:', op: ['Dispensa por emergência, restrita ao necessário para afastar o risco', 'Inexigibilidade por artista consagrado', 'Proibido em qualquer caso', 'Leilão emergencial'], r: 0, exp: 'Emergência que possa causar prejuízo ou comprometer a segurança permite dispensa, limitada ao necessário para atender a situação.' },
+      { dif: 2, tipo: 'vf', q: 'A falta de planejamento do gestor justifica, por si só, uma contratação emergencial sem qualquer apuração.', r: false, exp: 'Falso! A "emergência fabricada" deve ser evitada e apurada. O correto é planejar.' },
+      { dif: 2, tipo: 'mc', q: 'Uma licitação foi deserta (ninguém apareceu) e repeti-la traria prejuízo. O Regulamento pode permitir:', op: ['Contratação direta por dispensa, mantidas as condições do edital', 'Contratar com condições muito diferentes das do edital', 'Contratar qualquer valor sem pesquisa', 'Encerrar a unidade'], r: 0, exp: 'Licitação deserta pode justificar dispensa, desde que mantidas as condições preestabelecidas e justificado o prejuízo da repetição.' },
+      { dif: 2, tipo: 'mc', q: 'Contratar um show de artista consagrado pela crítica ou pelo público, por meio de empresário exclusivo, é hipótese de:', op: ['Inexigibilidade', 'Dispensa por valor', 'Pregão', 'Leilão'], r: 0, exp: 'Artista consagrado é singular: não há como comparar objetivamente → inexigibilidade.' },
+      { dif: 3, tipo: 'mc', q: 'Para inexigibilidade de serviço técnico especializado, é necessário demonstrar:', op: ['Natureza singular do serviço e notória especialização do contratado', 'Apenas que o contratado é conhecido do gestor', 'Que o preço é o mais alto', 'Nada, basta assinar'], r: 0, exp: 'Serviços técnicos especializados exigem singularidade do objeto e notória especialização do profissional ou empresa.' },
+      { dif: 3, tipo: 'vf', q: 'Comprar o mesmo item várias vezes ao ano, cada compra abaixo do limite de dispensa, sem considerar a necessidade total, pode configurar fracionamento indevido.', r: true, exp: 'Sim! O planejamento deve somar a necessidade do período para definir o procedimento correto.' },
+      { dif: 3, tipo: 'ordem', q: 'Ordene os passos de uma dispensa bem instruída:', op: ['Caracterização da necessidade', 'Enquadramento na hipótese do Regulamento', 'Pesquisa de preços e escolha do fornecedor', 'Verificação da regularidade do fornecedor', 'Aprovação pela autoridade competente e contratação'], exp: 'Necessidade → enquadramento → preço e escolha → regularidade → aprovação e contrato.' },
+      { dif: 3, tipo: 'mc', q: 'Locação de imóvel cujas características de instalação e localização condicionem a escolha, com preço compatível com o mercado, costuma ser enquadrada como:', op: ['Contratação direta (dispensa), com avaliação prévia', 'Leilão', 'Concurso', 'Diálogo competitivo obrigatório'], r: 0, exp: 'Imóveis com características específicas podem ser contratados diretamente, desde que o preço seja compatível com avaliação prévia.' }
+    ]
+  },
+  {
+    id: 'registro',
+    nome: 'Arquivo do Registro de Preços',
+    modalidade: 'Registro de Preços e Credenciamento',
+    icone: '📚',
+    cor: '#b26bff',
+    intro: 'Dois feitiços poderosos: o Sistema de Registro de Preços, para compras frequentes, e o Credenciamento, para chamar todos os interessados.',
+    questoes: [
+      { dif: 1, tipo: 'mc', q: 'O Sistema de Registro de Preços (SRP) é útil quando:', op: ['Há necessidade de contratações frequentes ou não é possível definir previamente o quantitativo exato', 'Se quer vender bens', 'Há um único fornecedor exclusivo', 'Se quer premiar um artista'], r: 0, exp: 'O SRP registra preços em uma Ata para compras futuras, conforme a necessidade, sem obrigar o Senac a adquirir tudo.' },
+      { dif: 1, tipo: 'vf', q: 'A existência de preços registrados em Ata obriga o Senac a comprar todo o quantitativo registrado.', r: false, exp: 'Falso. A Ata gera expectativa de fornecimento, não obrigação de compra pelo Senac.' },
+      { dif: 1, tipo: 'mc', q: 'Qual documento formaliza os preços registrados?', op: ['Ata de Registro de Preços', 'Nota de empenho', 'Certidão negativa', 'Termo de doação'], r: 0, exp: 'A Ata de Registro de Preços registra fornecedores, preços, quantidades e condições.' },
+      { dif: 1, tipo: 'mc', q: 'Em editais do Senac, qual é o prazo inicial de validade usual da Ata de Registro de Preços?', op: ['12 meses', '1 semana', '10 anos', 'Sem prazo'], r: 0, exp: 'Os editais costumam fixar validade inicial de 12 meses, podendo haver prorrogação nos termos do Regulamento.' },
+      { dif: 2, tipo: 'mc', q: 'A "adesão" a uma Ata de Registro de Preços significa:', op: ['Outra unidade/departamento utilizar a Ata gerada por um órgão gerenciador, conforme regras do Regulamento', 'O fornecedor aumentar o preço', 'Cancelar a Ata', 'Transformar a Ata em leilão'], r: 0, exp: 'A adesão permite aproveitar uma licitação já realizada, observadas as condições e limites do Regulamento e da própria Ata.' },
+      { dif: 2, tipo: 'vf', q: 'O credenciamento é um procedimento de chamamento público em que todos os interessados que cumprirem os requisitos podem ser credenciados.', r: true, exp: 'Sim! No credenciamento não há disputa entre os interessados: todos os que atenderem às condições podem ser contratados.' },
+      { dif: 2, tipo: 'mc', q: 'Qual situação é típica de credenciamento?', op: ['Credenciar vários instrutores/profissionais com valores previamente fixados para atender demandas', 'Comprar um único equipamento por menor preço', 'Vender um imóvel', 'Escolher um projeto arquitetônico'], r: 0, exp: 'Quando é vantajoso contratar todos os interessados, com preço fixado pelo Senac, o credenciamento é indicado.' },
+      { dif: 2, tipo: 'mc', q: 'No credenciamento, quem define o valor a ser pago?', op: ['O Senac, previamente no edital de chamamento', 'Cada credenciado em lances', 'Um sorteio', 'O fornecedor mais caro'], r: 0, exp: 'O valor é fixado pelo Senac. Como não há disputa de preço, a distribuição da demanda segue critérios objetivos do edital.' },
+      { dif: 3, tipo: 'vf', q: 'Os preços registrados podem ser revistos se houver alteração de mercado que os torne superiores aos praticados, cabendo negociação com o fornecedor.', r: true, exp: 'Correto. O gerenciador da Ata acompanha os preços e pode negociar ou cancelar o registro conforme o caso.' },
+      { dif: 3, tipo: 'mc', q: 'Uma regional compra café para todas as unidades várias vezes ao ano, em quantidades variáveis. A melhor estratégia é:', op: ['Pregão para Registro de Preços', 'Inexigibilidade', 'Concurso', 'Leilão'], r: 0, exp: 'Compras frequentes de bens comuns com quantidade incerta: pregão com SRP.' },
+      { dif: 3, tipo: 'ordem', q: 'Ordene o ciclo do Registro de Preços:', op: ['Levantamento da demanda estimada', 'Licitação (normalmente pregão) para registro', 'Assinatura da Ata de Registro de Preços', 'Contratações conforme a necessidade', 'Gestão e controle da Ata até o fim da validade'], exp: 'Demanda → licitação → Ata → contratações → gestão da Ata.' }
+    ]
+  },
+  {
+    id: 'contratos',
+    nome: 'Fortaleza dos Contratos',
+    modalidade: 'Contratos e Sanções',
+    icone: '🛡️',
+    cor: '#ff4d4d',
+    intro: 'A licitação acabou, mas a aventura não! Gerir o contrato, fiscalizar e aplicar sanções quando necessário é tarefa de mestre.',
+    questoes: [
+      { dif: 1, tipo: 'mc', q: 'Qual a função do fiscal do contrato?', op: ['Acompanhar a execução e verificar se o objeto está sendo entregue conforme contratado', 'Escolher o vencedor da licitação', 'Definir o preço depois da assinatura', 'Assinar no lugar do fornecedor'], r: 0, exp: 'O fiscal acompanha a execução, registra ocorrências e atesta o cumprimento antes do pagamento.' },
+      { dif: 1, tipo: 'mc', q: 'Qual destas é uma sanção que pode ser aplicada ao fornecedor inadimplente?', op: ['Advertência', 'Promoção', 'Bonificação', 'Isenção'], r: 0, exp: 'As sanções incluem advertência, multa e suspensão do direito de licitar e contratar com o Senac, conforme o Regulamento e o edital.' },
+      { dif: 1, tipo: 'vf', q: 'Antes de aplicar uma sanção, o Senac deve garantir ao fornecedor o direito de defesa (contraditório e ampla defesa).', r: true, exp: 'Sempre! A notificação prévia com prazo para defesa é indispensável.' },
+      { dif: 1, tipo: 'mc', q: 'Segundo os editais baseados na Resolução 1.270/2024, a suspensão do direito de licitar e contratar com o Senac pode durar até:', op: ['3 anos', '1 dia', '20 anos', 'Para sempre'], r: 0, exp: 'Editais do Senac, com base no Regulamento (arts. 39 e 40), preveem suspensão por até 3 anos. Confira o edital e o Regulamento vigente.' },
+      { dif: 2, tipo: 'mc', q: 'A garantia contratual (por exemplo, caução ou seguro-garantia), quando exigida, deve estar:', op: ['Prevista no instrumento convocatório', 'Inventada depois da assinatura', 'Sempre em 100% do valor', 'Proibida em qualquer caso'], r: 0, exp: 'A exigência de garantia e seu percentual devem constar do edital, conforme o Regulamento.' },
+      { dif: 2, tipo: 'vf', q: 'Alterações contratuais podem ser feitas verbalmente, sem registro, se o gestor concordar.', r: false, exp: 'Falso! Alterações devem ser formalizadas por termo aditivo, justificadas e dentro dos limites do Regulamento.' },
+      { dif: 2, tipo: 'mc', q: 'O fornecedor atrasou a entrega sem justificativa. O primeiro passo correto é:', op: ['Notificar formalmente o fornecedor e registrar a ocorrência', 'Ignorar e pagar normalmente', 'Rescindir verbalmente', 'Publicar nas redes sociais'], r: 0, exp: 'Notificação formal e registro são a base para eventual aplicação de penalidade e para a defesa do Senac.' },
+      { dif: 2, tipo: 'mc', q: 'O instrumento usado para prorrogar a vigência de um contrato é:', op: ['Termo aditivo', 'Ata de reunião informal', 'E-mail pessoal', 'Nota fiscal'], r: 0, exp: 'Prorrogações e alterações são formalizadas por termo aditivo, desde que previstas e justificadas.' },
+      { dif: 3, tipo: 'vf', q: 'A multa aplicada ao fornecedor deve observar o que foi previsto no edital/contrato e pode ser descontada de pagamentos devidos ou da garantia.', r: true, exp: 'Correto, sempre após o devido processo e nos termos do contrato.' },
+      { dif: 3, tipo: 'mc', q: 'O pagamento ao fornecedor deve ocorrer após:', op: ['Atestação do recebimento/execução pelo fiscal ou gestor', 'Pedido verbal do fornecedor', 'A assinatura, antes de qualquer entrega, sempre', 'Sorteio mensal'], r: 0, exp: 'Paga-se pelo que foi efetivamente entregue e atestado, conforme as condições do contrato.' },
+      { dif: 3, tipo: 'ordem', q: 'Ordene a aplicação de uma penalidade:', op: ['Registro da falha pelo fiscal', 'Notificação do fornecedor', 'Prazo para defesa prévia', 'Análise e decisão fundamentada', 'Comunicação da decisão e prazo de recurso'], exp: 'Registro → notificação → defesa → decisão fundamentada → comunicação e recurso.' },
+      { dif: 3, tipo: 'mc', q: 'Qual boa prática reduz riscos na execução de contratos complexos?', op: ['Mapear riscos e definir responsabilidades no contrato', 'Não designar fiscal', 'Deixar o objeto genérico', 'Pagar tudo antecipadamente'], r: 0, exp: 'Mapear riscos e distribuir responsabilidades previne conflitos e aumenta a segurança da contratação.' }
+    ]
+  }
+];
+
+// Frases do Mestre Arquimago
+window.FALAS = {
+  acerto: ['Magnífico! A sabedoria flui em você.', 'Isso! Seu cajado brilha mais forte!', 'Perfeito, jovem aprendiz!', 'Exatamente! O Regulamento sorri para você.', 'Feitiço lançado com precisão!', 'Que domínio! Continue assim!'],
+  erro: ['Hmm... quase. Até os magos tropeçam.', 'Não desanime! Leia minha explicação.', 'Um erro é apenas um degrau no caminho do saber.', 'Cuidado com essa armadilha, aprendiz!', 'Respire, releia e siga em frente.'],
+  combo: ['COMBO! Seu poder está aumentando!', 'Sequência arcana! Os pontos se multiplicam!', 'Imparável! Os pergaminhos tremem!'],
+  boasVindas: ['Bem-vindo de volta, aprendiz! Os pergaminhos aguardam.', 'Ah, você voltou! Hoje é um bom dia para aprender.', 'Sua ofensiva de estudos está viva! Não a deixe apagar.'],
+  dica: ['Eliminei duas opções erradas com um feitiço. Escolha com sabedoria!', 'Veja... a névoa se dissipa sobre as respostas falsas.']
+};
+
+</script>
+<script>
+/* =====================================================================
+ * A Jornada do Senhor dos Magos — motor do jogo
+ * ===================================================================== */
+(() => {
+'use strict';
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hoje = () => new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD local
+const ontem = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.toLocaleDateString('sv-SE'); };
+const embaralhar = (arr, rnd = Math.random) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rndSemente = (seed) => { let s = 0; for (const c of seed) s = (s * 31 + c.charCodeAt(0)) >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
+const aleatorio = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const fmt = (n) => Math.round(n).toLocaleString('pt-BR');
+
+const REINOS = window.REINOS;
+const FALAS = window.FALAS;
+const AVATARES = ['🧙', '🧙‍♀️', '🧝', '🧝‍♀️', '🦉', '🐉', '🦄', '🧚'];
+const DICAS_GERAIS = [
+  'Planejamento é o feitiço mais poderoso: some toda a necessidade do ano antes de escolher a modalidade.',
+  'Bens e serviços comuns? Pense primeiro no pregão eletrônico.',
+  'Contratação direta não é contratação informal: justifique tudo e comprove o preço!',
+  'O edital é a lei interna da licitação. Todos — inclusive o Senac — ficam vinculados a ele.',
+  'Leilão é para VENDER. Concurso é para PREMIAR trabalho técnico, científico ou artístico.',
+  'O diálogo competitivo serve quando você conhece o problema, mas não a melhor solução.',
+  'No credenciamento não há disputa: todos que cumprirem os requisitos podem ser credenciados.',
+  'Antes de punir um fornecedor, garanta o contraditório e a ampla defesa.',
+  'Volte amanhã para manter sua ofensiva 🔥 e ganhar pontos em dobro no Desafio Diário!',
+  'Os valores-limite do Regulamento são revistos periodicamente. Consulte sempre a tabela vigente.'
+];
+const TITULOS = [
+  [1, 'Aprendiz de Editais'], [3, 'Escriba das Propostas'], [5, 'Guardião da Habilitação'],
+  [8, 'Feiticeiro do Pregão'], [12, 'Mago dos Contratos'], [16, 'Arquimago das Licitações'], [20, 'Senhor dos Magos']
+];
+const TEMPO_QUESTAO = 30;
+const TEMPO_RELAMPAGO = 60;
+const VIDAS = 3;
+const DICAS_POR_FASE = 2;
+
+// ---------- Níveis ----------
+const XP_BASE = 600;
+const nivelDe = (pts) => Math.floor((Math.sqrt(1 + 8 * pts / XP_BASE) - 1) / 2) + 1;
+const xpParaNivel = (n) => XP_BASE * (n - 1) * n / 2;
+const tituloDe = (n) => TITULOS.filter(([min]) => n >= min).pop()[1];
+
+// ---------- Conquistas ----------
+const CONQUISTAS = [
+  { id: 'primeiro_passo', ic: '👣', nome: 'Primeiro Passo', desc: 'Conclua sua primeira fase.', ok: (p) => p.stats.fasesConcluidas >= 1 },
+  { id: 'perfeito', ic: '💯', nome: 'Feitiço Perfeito', desc: 'Conclua uma fase sem errar nada.', ok: (p) => p.stats.perfeitas >= 1 },
+  { id: 'perfeccionista', ic: '🌟', nome: 'Perfeccionista', desc: 'Obtenha 3 estrelas em 10 fases.', ok: (p) => Object.values(p.estrelas).filter((e) => e === 3).length >= 10 },
+  { id: 'combo5', ic: '🔥', nome: 'Em Chamas', desc: 'Acerte 5 seguidas.', ok: (p) => p.stats.maiorCombo >= 5 },
+  { id: 'combo10', ic: '☄️', nome: 'Cometa Arcano', desc: 'Acerte 10 seguidas.', ok: (p) => p.stats.maiorCombo >= 10 },
+  { id: 'velocista', ic: '⚡', nome: 'Raio Arcano', desc: 'Acerte 10 questões em menos de 5 segundos.', ok: (p) => p.stats.rapidas >= 10 },
+  { id: 'relampago', ic: '🌩️', nome: 'Duelista', desc: 'Complete um Duelo Relâmpago.', ok: (p) => p.stats.relampagos >= 1 },
+  { id: 'relampago15', ic: '🏹', nome: 'Mestre do Duelo', desc: 'Acerte 15 questões em um Duelo Relâmpago.', ok: (p) => p.relampagoRecorde >= 15 },
+  { id: 'diario1', ic: '🌙', nome: 'Ritual Diário', desc: 'Complete um Desafio Diário.', ok: (p) => p.stats.diarios >= 1 },
+  { id: 'diario7', ic: '📅', nome: 'Disciplina de Mago', desc: 'Complete 7 Desafios Diários.', ok: (p) => p.stats.diarios >= 7 },
+  { id: 'ofensiva3', ic: '🕯️', nome: 'Chama Acesa', desc: 'Jogue 3 dias seguidos.', ok: (p) => p.melhorOfensiva >= 3 },
+  { id: 'ofensiva7', ic: '🔥', nome: 'Semana Encantada', desc: 'Jogue 7 dias seguidos.', ok: (p) => p.melhorOfensiva >= 7 },
+  { id: 'ofensiva30', ic: '🌋', nome: 'Chama Eterna', desc: 'Jogue 30 dias seguidos.', ok: (p) => p.melhorOfensiva >= 30 },
+  { id: 'sem_dica', ic: '🧠', nome: 'Mente Pura', desc: 'Conclua 5 fases sem usar dicas.', ok: (p) => p.stats.semDica >= 5 },
+  { id: 'fenix', ic: '🐦‍🔥', nome: 'Fênix', desc: 'Vença uma fase em que você já tinha falhado.', ok: (p) => p.stats.fenix >= 1 },
+  { id: 'estudioso', ic: '📖', nome: 'Rato de Biblioteca', desc: 'Acerte 100 questões no total.', ok: (p) => p.stats.acertos >= 100 },
+  { id: 'coruja', ic: '🦉', nome: 'Coruja de Edital', desc: 'Estude entre 22h e 5h.', ok: (p) => p.stats.coruja >= 1 },
+  { id: 'pts1000', ic: '💎', nome: 'Mil Cristais', desc: 'Alcance 1.000 pontos.', ok: (p) => p.pontos >= 1000 },
+  { id: 'pts10000', ic: '💰', nome: 'Tesouro do Mago', desc: 'Alcance 10.000 pontos.', ok: (p) => p.pontos >= 10000 },
+  { id: 'pts50000', ic: '👑', nome: 'Fortuna Lendária', desc: 'Alcance 50.000 pontos.', ok: (p) => p.pontos >= 50000 },
+  ...REINOS.map((r) => ({ id: 'mestre_' + r.id, ic: r.icone, nome: 'Mestre: ' + r.modalidade, desc: `Conclua as 3 fases de ${r.nome}.`, ok: (p) => [1, 2, 3].every((f) => (p.estrelas[`${r.id}-${f}`] || 0) > 0) })),
+  { id: 'todas_estrelas', ic: '🌌', nome: 'Constelação Completa', desc: '3 estrelas em todas as fases.', ok: (p) => REINOS.every((r) => [1, 2, 3].every((f) => p.estrelas[`${r.id}-${f}`] === 3)) },
+  { id: 'chefe', ic: '🧙‍♂️', nome: 'Herdeiro do Trono', desc: 'Vença o Senhor dos Magos no Trono.', ok: (p) => p.stats.chefeVencido >= 1 },
+  { id: 'top3', ic: '🥇', nome: 'Pódio Arcano', desc: 'Fique entre os 3 primeiros do ranking (com pelo menos 2.000 pontos).', ok: (p) => p.melhorPosicao > 0 && p.melhorPosicao <= 3 && p.pontos >= 2000 }
+];
+
+// ---------- Estado ----------
+let sessao = null;   // { nome, unidade, token, modo: 'online'|'local' }
+let prog = null;     // progresso do jogador
+let quiz = null;     // sessão de quiz atual
+let timerId = null;
+
+function progressoNovo(avatar) {
+  return {
+    versao: 1, pontos: 0, nivel: 1, estrelas: {}, falhas: {}, conquistas: [], avatar: avatar || '🧙', som: true,
+    ofensiva: 0, melhorOfensiva: 0, ultimoDia: null, diario: { data: null }, relampagoRecorde: 0, melhorPosicao: 0, posicao: 0,
+    stats: { acertos: 0, respostas: 0, perfeitas: 0, fasesConcluidas: 0, rapidas: 0, maiorCombo: 0, diarios: 0, relampagos: 0, semDica: 0, fenix: 0, coruja: 0, chefeVencido: 0 }
+  };
+}
+function normalizarProg(p, avatar) {
+  const base = progressoNovo(avatar);
+  if (!p) return base;
+  return { ...base, ...p, stats: { ...base.stats, ...(p.stats || {}) }, diario: p.diario || base.diario, estrelas: p.estrelas || {}, falhas: p.falhas || {} };
+}
+
+// ---------- Armazenamento / API ----------
+const LS = {
+  get: (k, d = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } }
+};
+const chave = (nome) => nome.trim().toLowerCase().replace(/\s+/g, ' ');
+const hashLocal = (s) => { let h = 5381; for (const c of s) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(16); };
+
+async function apiPost(rota, corpo) {
+  const r = await fetch(rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  const ct = r.headers.get('content-type') || '';
+  if (!ct.includes('application/json')) throw Object.assign(new Error('sem API'), { semApi: true });
+  const dados = await r.json();
+  if (!r.ok) throw Object.assign(new Error(dados.erro || 'Erro'), { status: r.status });
+  return dados;
+}
+
+// ---------- Modo artefato (claude.ai): banco compartilhado ----------
+let artDb = null, artId = null;
+const temClaude = () => !!(window.claude && typeof window.claude.use === 'function');
+function detectarArtefato() {
+  if (!temClaude()) return Promise.resolve(false);
+  const tentativa = (async () => {
+    const db = await window.claude.use('db');
+    const user = await window.claude.use('user');
+    if (!db || !user) return false;
+    const id = await user.id();
+    if (!id) return false;
+    artDb = db; artId = id;
+    return true;
+  })().catch(() => false);
+  return Promise.race([tentativa, new Promise((r) => setTimeout(() => r(false), 12000))]);
+}
+async function carregarProgArtefato() {
+  try {
+    const snap = await artDb.collection('data/users/' + artId).doc('progresso').get();
+    return snap.exists ? { ...snap.data() } : null;
+  } catch { return null; }
+}
+let gravando = false, gravarDeNovo = false;
+async function gravarArtefato() {
+  if (gravando) { gravarDeNovo = true; return; }
+  gravando = true;
+  try {
+    const copia = JSON.parse(JSON.stringify(prog));
+    await artDb.collection('data/users/' + artId).doc('progresso').set({ ...copia, nomeJogador: sessao.nome, unidade: sessao.unidade || '' });
+    await artDb.doc('ranking/' + artId).set({
+      nome: sessao.nome, unidade: sessao.unidade || '', avatar: prog.avatar, pontos: prog.pontos, nivel: prog.nivel,
+      conquistas: prog.conquistas.length, estrelas: totalEstrelas(), atualizado: Date.now()
+    });
+  } catch (e) {
+    toast('Não foi possível salvar no ranking agora. Seu progresso segue salvo neste navegador.');
+  } finally {
+    gravando = false;
+    if (gravarDeNovo) { gravarDeNovo = false; gravarArtefato(); }
+  }
+}
+async function listaRankingArtefato() {
+  const q = await artDb.collection('ranking').orderBy('pontos', 'desc').limit(300).get();
+  return q.docs.map((d) => ({ ...d.data(), id: d.id }));
+}
+
+async function entrar(nome, unidade, pin, avatar) {
+  if (artDb) {
+    sessao = { nome, unidade, token: null, modo: 'artefato' };
+    const remoto = await carregarProgArtefato();
+    const local = LS.get('slm_prog_art_' + artId);
+    const melhor = remoto && (!local || (remoto.pontos || 0) >= (local.pontos || 0)) ? remoto : local;
+    prog = normalizarProg(melhor, avatar);
+    if (avatar) prog.avatar = avatar;
+    LS.set('slm_sessao', sessao);
+    salvar();
+    return;
+  }
+  try {
+    const d = await apiPost('/api/registrar', { nome, unidade, pin });
+    sessao = { nome: d.nome, unidade: d.unidade || unidade, token: d.token, modo: 'online' };
+    const local = LS.get('slm_prog_' + chave(d.nome));
+    // usa o progresso com mais pontos (servidor ou este navegador)
+    const melhor = (d.progresso && (!local || (d.progresso.pontos || 0) >= (local.pontos || 0))) ? d.progresso : local;
+    prog = normalizarProg(melhor, avatar);
+  } catch (e) {
+    if (!e.semApi && !(e instanceof TypeError)) throw e;
+    // Modo local (arquivo aberto direto ou servidor indisponível)
+    const jogadores = LS.get('slm_jogadores', {});
+    const k = chave(nome);
+    if (jogadores[k] && jogadores[k].pin !== hashLocal(pin)) throw new Error('Este nome já está em uso neste navegador e o PIN não confere.');
+    jogadores[k] = jogadores[k] || { nome, unidade, pin: hashLocal(pin) };
+    LS.set('slm_jogadores', jogadores);
+    sessao = { nome: jogadores[k].nome, unidade: jogadores[k].unidade, token: null, modo: 'local' };
+    prog = normalizarProg(LS.get('slm_prog_' + k), avatar);
+  }
+  if (avatar && !prog.conquistas.length && !prog.pontos) prog.avatar = avatar;
+  LS.set('slm_sessao', sessao);
+  salvar();
+}
+
+let syncTimer = null;
+function salvar() {
+  if (!sessao || !prog) return;
+  prog.nivel = nivelDe(prog.pontos);
+  if (sessao.modo === 'artefato') {
+    LS.set('slm_prog_art_' + artId, prog);
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(gravarArtefato, 500);
+    return;
+  }
+  LS.set('slm_prog_' + chave(sessao.nome), prog);
+  if (sessao.modo === 'local') {
+    const jogadores = LS.get('slm_jogadores', {});
+    const k = chave(sessao.nome);
+    if (jogadores[k]) {
+      Object.assign(jogadores[k], { pontos: prog.pontos, nivel: prog.nivel, avatar: prog.avatar, conquistas: prog.conquistas.length,
+        estrelas: Object.values(prog.estrelas).reduce((a, b) => a + b, 0) });
+      LS.set('slm_jogadores', jogadores);
+    }
+    atualizarPosicao(rankingLocal());
+    return;
+  }
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(async () => {
+    try {
+      const d = await apiPost('/api/sincronizar', { nome: sessao.nome, token: sessao.token, progresso: prog });
+      prog.posicao = d.posicao;
+      if (!prog.melhorPosicao || d.posicao < prog.melhorPosicao) prog.melhorPosicao = d.posicao;
+      LS.set('slm_prog_' + chave(sessao.nome), prog);
+      $('#hud-posicao').textContent = d.posicao + 'º';
+      verificarConquistas();
+    } catch (e) {
+      if (e.status === 401) toast('Sessão expirada: entre novamente para sincronizar o ranking.');
+    }
+  }, 400);
+}
+
+function rankingLocal() {
+  return Object.values(LS.get('slm_jogadores', {})).map((j) => ({ ...j, pontos: j.pontos || 0 })).sort((a, b) => b.pontos - a.pontos);
+}
+function atualizarPosicao(lista) {
+  const i = lista.findIndex((j) => sessao.modo === 'artefato' ? j.id === artId : chave(j.nome) === chave(sessao.nome));
+  if (i >= 0) {
+    prog.posicao = i + 1;
+    if (!prog.melhorPosicao || prog.posicao < prog.melhorPosicao) prog.melhorPosicao = prog.posicao;
+    $('#hud-posicao').textContent = prog.posicao + 'º';
+  }
+}
+
+// ---------- Som ----------
+let audioCtx = null;
+function som(tipo) {
+  if (!prog || !prog.som) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const notas = { acerto: [660, 880], erro: [220, 160], combo: [660, 880, 1100], nivel: [523, 659, 784, 1046], clique: [500], fim: [523, 784, 1046], conquista: [784, 988, 1318] }[tipo] || [440];
+    notas.forEach((f, i) => {
+      const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+      o.type = tipo === 'erro' ? 'sawtooth' : 'triangle'; o.frequency.value = f;
+      const t = audioCtx.currentTime + i * 0.09;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + 0.25);
+    });
+  } catch { /* sem áudio */ }
+}
+
+// ---------- Mago (SVG original) ----------
+function magoSVG() {
+  return `<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arquimago Licitus">
+    <defs>
+      <radialGradient id="gOrbe" cx="50%" cy="40%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#7bd3ff"/></radialGradient>
+      <linearGradient id="gManto" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5b3fd1"/><stop offset="1" stop-color="#2c1b7a"/></linearGradient>
+    </defs>
+    <line x1="100" y1="34" x2="94" y2="136" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>
+    <circle class="orbe" cx="101" cy="28" r="10" fill="url(#gOrbe)"/>
+    <circle cx="101" cy="28" r="15" fill="#7bd3ff" opacity=".18"/>
+    <path d="M28 136 Q30 80 60 70 Q90 80 92 136 Z" fill="url(#gManto)"/>
+    <path d="M60 70 L52 136 M60 70 L68 136" stroke="#ffd66b" stroke-width="1.5" opacity=".6"/>
+    <circle cx="44" cy="105" r="2" fill="#ffd66b"/><circle cx="76" cy="118" r="2" fill="#ffd66b"/><circle cx="72" cy="94" r="1.6" fill="#ffd66b"/>
+    <ellipse cx="94" cy="98" rx="7" ry="6" fill="#f2c9a0"/>
+    <circle cx="60" cy="56" r="17" fill="#f2c9a0"/>
+    <path d="M42 58 Q44 98 60 104 Q76 98 78 58 Q70 70 60 68 Q50 70 42 58 Z" fill="#f4f4f8"/>
+    <path d="M52 64 Q60 60 68 64" stroke="#e6e6ee" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path class="boca-feliz" d="M55 70 Q60 74 65 70" stroke="#8a4a4a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path class="boca-triste" d="M55 73 Q60 69 65 73" stroke="#8a4a4a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse class="olho" cx="53" cy="53" rx="2.4" ry="3" fill="#2a1d4a"/>
+    <ellipse class="olho" cx="67" cy="53" rx="2.4" ry="3" fill="#2a1d4a"/>
+    <path d="M48 47 L57 48 M63 48 L72 47" stroke="#eee" stroke-width="3" stroke-linecap="round"/>
+    <path d="M30 46 Q60 34 90 46 Q60 52 30 46 Z" fill="#3b2596"/>
+    <path d="M38 44 Q56 -6 84 6 Q70 12 74 42 Z" fill="#4a2fb8"/>
+    <path d="M40 40 Q60 34 78 40" stroke="#ffd66b" stroke-width="3" fill="none"/>
+    <path d="M60 22 l2 5 5 .5 -4 3 1.5 5 -4.5 -3 -4.5 3 1.5 -5 -4 -3 5 -.5 z" fill="#ffd66b"/>
+    <circle cx="70" cy="12" r="1.5" fill="#fff"/><circle cx="52" cy="30" r="1.2" fill="#fff"/>
+  </svg>`;
+}
+
+let falaTimer = null;
+function falar(texto, humor = null, duracao = 8000) {
+  const m = $('#mentor');
+  if (m.hidden) return;
+  const balao = $('#mentor-balao');
+  $('#mentor-fala').textContent = texto;
+  balao.classList.remove('oculto');
+  const fig = $('#mentor-figura');
+  fig.classList.remove('mago-feliz', 'mago-triste');
+  if (humor) fig.classList.add('mago-' + humor);
+  clearTimeout(falaTimer);
+  if (duracao) falaTimer = setTimeout(() => { balao.classList.add('oculto'); fig.classList.remove('mago-feliz', 'mago-triste'); }, duracao);
+}
+
+// ---------- UI genérica ----------
+function mostrarTela(id) {
+  $$('.tela').forEach((t) => t.classList.toggle('ativa', t.id === 'tela-' + id));
+  $('#mentor').hidden = id === 'login';
+  window.scrollTo(0, 0);
+  if (id === 'mapa') renderMapa();
+  if (id === 'conquistas') renderConquistas();
+  if (id === 'ranking') renderRanking();
+}
+function toast(txt) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = txt;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), 3300);
+}
+function modal(html) {
+  $('#modal-caixa').innerHTML = html;
+  $('#modal').hidden = false;
+  return $('#modal-caixa');
+}
+function fecharModal() { $('#modal').hidden = true; }
+function pontosFlutuantes(txt, el) {
+  const r = el.getBoundingClientRect();
+  const d = document.createElement('div');
+  d.className = 'pontos-flutuantes'; d.textContent = txt;
+  d.style.left = (r.left + r.width / 2 - 30) + 'px'; d.style.top = (r.top) + 'px';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
+}
+
+// Confete
+function confete(qtd = 120) {
+  const cv = $('#confete'); const ctx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cores = ['#ffd66b', '#8b6cff', '#3ddc97', '#ff5fa2', '#4fd1ff'];
+  const ps = Array.from({ length: qtd }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 4, r: Math.random() * 6, c: aleatorio(cores), a: Math.random() * 6 }));
+  let quadros = 0;
+  (function anim() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += .05; p.a += .1; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore(); });
+    if (++quadros < 200) requestAnimationFrame(anim); else ctx.clearRect(0, 0, cv.width, cv.height);
+  })();
+}
+
+// ---------- Progressão ----------
+const estrelaFase = (rid, f) => prog.estrelas[`${rid}-${f}`] || 0;
+const reinoLiberado = (i) => i === 0 || estrelaFase(REINOS[i - 1].id, 1) > 0;
+const faseLiberada = (i, f) => reinoLiberado(i) && (f === 1 || estrelaFase(REINOS[i].id, f - 1) > 0);
+const chefeLiberado = () => REINOS.every((r) => estrelaFase(r.id, 3) > 0);
+const totalEstrelas = () => Object.values(prog.estrelas).reduce((a, b) => a + b, 0);
+
+function registrarDia() {
+  const d = hoje();
+  if (prog.ultimoDia === d) return;
+  prog.ofensiva = prog.ultimoDia === ontem() ? prog.ofensiva + 1 : 1;
+  prog.melhorOfensiva = Math.max(prog.melhorOfensiva, prog.ofensiva);
+  prog.ultimoDia = d;
+  if (prog.ofensiva > 1) toast(`🔥 Ofensiva de ${prog.ofensiva} dias!`);
+}
+
+function ganharPontos(qtd) {
+  const antes = nivelDe(prog.pontos);
+  prog.pontos += qtd;
+  const depois = nivelDe(prog.pontos);
+  if (depois > antes) {
+    setTimeout(() => {
+      som('nivel'); confete(160);
+      toast(`⬆️ Nível ${depois}! ${tituloDe(depois)}`);
+      falar(`Você alcançou o nível ${depois}! Agora é ${tituloDe(depois)}. Estou orgulhoso!`, 'feliz');
+    }, 300);
+  }
+}
+
+function verificarConquistas() {
+  const novas = [];
+  for (const c of CONQUISTAS) {
+    if (!prog.conquistas.includes(c.id) && c.ok(prog)) { prog.conquistas.push(c.id); novas.push(c); }
+  }
+  novas.forEach((c, i) => setTimeout(() => { som('conquista'); toast(`🏅 Conquista: ${c.ic} ${c.nome}`); }, 600 * i));
+  if (novas.length) salvar();
+  return novas;
+}
+
+// ---------- Render: HUD e mapa ----------
+function renderHud() {
+  const n = nivelDe(prog.pontos);
+  $('#hud-avatar').textContent = prog.avatar;
+  $('#hud-nome').textContent = sessao.nome;
+  $('#hud-titulo').textContent = `Nível ${n} · ${tituloDe(n)}`;
+  const ini = xpParaNivel(n), fim = xpParaNivel(n + 1);
+  $('#barra-xp-preench').style.width = ((prog.pontos - ini) / (fim - ini) * 100) + '%';
+  $('#barra-xp-texto').textContent = `${fmt(prog.pontos - ini)} / ${fmt(fim - ini)} XP`;
+  $('#hud-pontos').textContent = fmt(prog.pontos);
+  $('#hud-ofensiva').textContent = prog.ultimoDia === hoje() || prog.ultimoDia === ontem() ? prog.ofensiva : 0;
+  $('#hud-estrelas').textContent = `${totalEstrelas()}/${REINOS.length * 9}`;
+  $('#hud-posicao').textContent = prog.posicao ? prog.posicao + 'º' : '–';
+  $('#btn-som').textContent = prog.som ? '🔊' : '🔇';
+}
+
+function renderMapa() {
+  renderHud();
+  const feitoHoje = prog.diario.data === hoje();
+  $('#btn-diario').disabled = feitoHoje;
+  $('#diario-status').textContent = feitoHoje ? `Concluído hoje (+${fmt(prog.diario.pontos || 0)}) · volte amanhã!` : '7 questões · pontos em dobro';
+  $('#relampago-status').textContent = `60 segundos · recorde: ${prog.relampagoRecorde} acertos`;
+  const ch = chefeLiberado();
+  $('#btn-chefe').disabled = !ch;
+  $('#chefe-status').textContent = prog.stats.chefeVencido ? `Vencido ${prog.stats.chefeVencido}x · desafie de novo!` : ch ? 'Desafio final liberado!' : `Conclua as 3 fases de todos os reinos (${REINOS.filter((r) => estrelaFase(r.id, 3)).length}/${REINOS.length})`;
+
+  let proximaMarcada = false;
+  $('#reinos').innerHTML = REINOS.map((r, i) => {
+    const lib = reinoLiberado(i);
+    const est = [1, 2, 3].reduce((a, f) => a + estrelaFase(r.id, f), 0);
+    const fases = [1, 2, 3].map((f) => {
+      const e = estrelaFase(r.id, f); const ok = faseLiberada(i, f);
+      let classe = '';
+      if (ok && !e && !proximaMarcada) { classe = 'proxima'; proximaMarcada = true; }
+      return `<button class="fase ${classe}" data-reino="${i}" data-fase="${f}" ${ok ? '' : 'disabled'}>
+        <b>${ok ? 'Fase ' + f : '🔒 Fase ' + f}</b><small>${['', 'Aprendiz', 'Adepto', 'Mestre'][f]}</small>
+        <div class="estrelas-fase">${'★'.repeat(e)}${'☆'.repeat(3 - e)}</div></button>`;
+    }).join('');
+    return `<article class="reino ${lib ? '' : 'bloqueado'}" style="--cor:${r.cor}">
+      ${lib ? '' : '<span class="cadeado">🔒</span>'}
+      <div class="reino-cab"><div class="reino-icone">${r.icone}</div>
+        <div><div class="reino-nome">${esc(r.nome)}</div><div class="reino-mod">Modalidade: ${esc(r.modalidade)}</div>
+        <div class="reino-progresso">${est}/9 ★ · ${r.questoes.length} desafios</div></div></div>
+      <div class="fases">${fases}</div></article>`;
+  }).join('');
+}
+
+// ---------- Conquistas e Ranking ----------
+function renderConquistas() {
+  $('#conq-contagem').textContent = `${prog.conquistas.length}/${CONQUISTAS.length}`;
+  $('#lista-conquistas').innerHTML = CONQUISTAS.map((c) => {
+    const tem = prog.conquistas.includes(c.id);
+    return `<div class="conquista ${tem ? '' : 'travada'}"><span class="ic">${c.ic}</span><div><b>${esc(c.nome)}</b><small>${esc(c.desc)}</small></div></div>`;
+  }).join('');
+}
+
+let filtroRanking = 'geral';
+async function renderRanking() {
+  let lista = [];
+  const aviso = $('#ranking-aviso');
+  if (sessao.modo === 'artefato') {
+    try { lista = await listaRankingArtefato(); aviso.textContent = 'Ranking geral de todos os jogadores que abriram este jogo.'; }
+    catch { aviso.textContent = 'Não foi possível carregar o ranking agora. Tente novamente em instantes.'; }
+  } else if (sessao.modo === 'online') {
+    try { const r = await fetch('/api/ranking'); lista = (await r.json()).ranking; aviso.textContent = 'Ranking geral de todos os jogadores. Atualizado em tempo real.'; }
+    catch { aviso.textContent = 'Não foi possível carregar o ranking agora.'; }
+  } else {
+    lista = rankingLocal();
+    aviso.textContent = '⚠️ Modo local: o ranking mostra apenas os jogadores deste navegador. Rode o servidor (node server.js) para o ranking geral de todos os usuários.';
+  }
+  atualizarPosicao(lista);
+  if (filtroRanking === 'unidade') lista = lista.filter((j) => chave(j.unidade || '') === chave(sessao.unidade || ''));
+  const eu = (j) => sessao.modo === 'artefato' ? j.id === artId : chave(j.nome) === chave(sessao.nome);
+  const top = lista.slice(0, 3);
+  const ordemPodio = [1, 0, 2];
+  $('#podio').innerHTML = ordemPodio.filter((i) => top[i]).map((i) => {
+    const j = top[i];
+    return `<div class="podio-lugar p${i + 1}"><div class="med">${['🥇', '🥈', '🥉'][i]}</div><div class="av">${esc(j.avatar || '🧙')}</div>
+      <b>${esc(j.nome)}</b><small>${esc(j.unidade || '')}</small><div class="pts">💎 ${fmt(j.pontos)}</div></div>`;
+  }).join('');
+  $('#lista-ranking').innerHTML = lista.length ? lista.map((j, i) => `<li class="${eu(j) ? 'eu' : ''}">
+      <span class="pos">${i + 1}º</span><span class="av">${esc(j.avatar || '🧙')}</span>
+      <div><b>${esc(j.nome)}</b><small>${esc(j.unidade || '—')} · Nível ${j.nivel || 1} · ${j.conquistas || 0} conquistas · ${j.estrelas || 0} ★</small></div>
+      <span class="pts">${fmt(j.pontos)}</span></li>`).join('') : '<li>Nenhum jogador ainda.</li>';
+}
+
+// ---------- Montagem dos quizzes ----------
+function questoesFase(reino, fase) {
+  const daFase = reino.questoes.filter((q) => q.dif === fase);
+  const outras = reino.questoes.filter((q) => q.dif !== fase && q.dif <= fase + 1);
+  return embaralhar(daFase).concat(embaralhar(outras)).slice(0, 5).map((q) => ({ ...q, reino }));
+}
+function todasQuestoes() { return REINOS.flatMap((r) => r.questoes.map((q) => ({ ...q, reino: r }))); }
+
+function iniciarQuiz(cfg) {
+  som('clique');
+  quiz = { idx: 0, vidas: VIDAS, acertos: 0, combo: 0, maxCombo: 0, pontos: 0, dicas: DICAS_POR_FASE, usouDica: false, rapidas: 0, respondida: false, ...cfg };
+  mostrarTela('quiz');
+  $('#quiz-local').textContent = cfg.titulo;
+  if (cfg.modo === 'relampago') {
+    quiz.fim = Date.now() + TEMPO_RELAMPAGO * 1000;
+    clearInterval(timerId);
+    timerId = setInterval(tickRelampago, 100);
+  }
+  if (cfg.falaInicial) falar(cfg.falaInicial, null, 9000);
+  mostrarQuestao();
+}
+
+function iniciarFase(i, f) {
+  const r = REINOS[i];
+  iniciarQuiz({ modo: 'fase', reinoIdx: i, fase: f, questoes: questoesFase(r, f), titulo: `${r.icone} ${r.nome} · Fase ${f}`,
+    falaInicial: f === 1 ? r.intro : `Fase ${f} de ${r.nome}. Os desafios ficam mais difíceis... confio em você!`,
+    replay: estrelaFase(r.id, f) > 0 });
+}
+function iniciarDiario() {
+  const rnd = rndSemente('diario-' + hoje());
+  iniciarQuiz({ modo: 'diario', questoes: embaralhar(todasQuestoes(), rnd).slice(0, 7), titulo: '🌙 Desafio Diário',
+    falaInicial: 'O Desafio Diário mistura todos os reinos. Pontos em DOBRO! Só pode ser feito uma vez por dia.' });
+}
+function iniciarRelampago() {
+  const qs = embaralhar(todasQuestoes().filter((q) => q.tipo !== 'ordem'));
+  iniciarQuiz({ modo: 'relampago', questoes: qs, titulo: '⚡ Duelo Relâmpago', vidas: Infinity,
+    falaInicial: 'Rápido! Você tem 60 segundos. Cada acerto vale pontos e o combo multiplica!' });
+}
+function iniciarChefe() {
+  const qs = embaralhar(todasQuestoes().filter((q) => q.dif >= 2)).slice(0, 15);
+  iniciarQuiz({ modo: 'chefe', questoes: qs, titulo: '👑 Trono do Senhor dos Magos', dicas: 1,
+    falaInicial: 'Então chegou ao meu trono... Responda 15 desafios dos mais difíceis. Acerte 80% e será digno do título!' });
+}
+
+// ---------- Questão ----------
+const LETRAS = 'ABCDEFG';
+function mostrarQuestao() {
+  quiz.respondida = false;
+  const q = quiz.questoes[quiz.idx];
+  if (!q) return finalizarQuiz();
+  const total = quiz.modo === 'relampago' ? null : quiz.questoes.length;
+  $('#quiz-progresso-preench').style.width = total ? (quiz.idx / total * 100) + '%' : '100%';
+  renderVidas();
+  renderCombo(false);
+  $('#quiz-pontos').textContent = fmt(quiz.pontos);
+  $('#questao-tipo').textContent = `${q.reino.icone} ${q.reino.modalidade} · ${{ mc: 'Múltipla escolha', vf: 'Verdadeiro ou falso', ordem: 'Coloque em ordem' }[q.tipo]}${total ? ` · ${quiz.idx + 1}/${total}` : ''}`;
+  $('#questao-texto').textContent = q.q;
+  const box = $('#questao-opcoes');
+  box.className = 'opcoes';
+  $('#btn-confirmar-ordem').hidden = true; $('#btn-limpar-ordem').hidden = true;
+  $('#btn-dica').disabled = quiz.dicas <= 0 || q.tipo === 'vf' || quiz.modo === 'relampago';
+  $('#btn-dica').textContent = `🔮 Dica do Mago (${quiz.modo === 'relampago' ? 0 : quiz.dicas})`;
+
+  if (q.tipo === 'mc') {
+    const ordem = embaralhar(q.op.map((t, i) => i));
+    quiz.ordemOpcoes = ordem;
+    box.innerHTML = ordem.map((oi, k) => `<button class="opcao" data-i="${oi}"><span class="letra">${LETRAS[k]}</span><span>${esc(q.op[oi])}</span></button>`).join('');
+  } else if (q.tipo === 'vf') {
+    box.classList.add('vf');
+    box.innerHTML = `<button class="opcao" data-v="true">✔ Verdadeiro</button><button class="opcao" data-v="false">✘ Falso</button>`;
+  } else {
+    quiz.sequencia = [];
+    const ordem = embaralhar(q.op.map((t, i) => i));
+    box.innerHTML = `<div class="ordem-alvo" id="ordem-alvo"></div>` + ordem.map((oi) => `<button class="opcao" data-ord="${oi}"><span class="letra">•</span><span>${esc(q.op[oi])}</span></button>`).join('');
+    $('#btn-confirmar-ordem').hidden = false; $('#btn-confirmar-ordem').disabled = true;
+    $('#btn-limpar-ordem').hidden = false;
+  }
+  if (quiz.modo !== 'relampago') iniciarTimer();
+}
+
+function renderVidas() {
+  $('#quiz-vidas').innerHTML = quiz.vidas === Infinity ? '' : Array.from({ length: VIDAS }, (_, i) => `<span class="${i < quiz.vidas ? '' : 'perdida'}">💠</span>`).join('');
+}
+function multCombo() { return 1 + Math.min(quiz.combo, 10) * 0.1; }
+function renderCombo(animar) {
+  const el = $('#quiz-combo');
+  el.textContent = quiz.combo >= 2 ? `🔥 Combo x${quiz.combo} (×${multCombo().toFixed(1)})` : '';
+  if (animar) { el.classList.remove('estouro'); void el.offsetWidth; el.classList.add('estouro'); }
+}
+
+function iniciarTimer() {
+  clearInterval(timerId);
+  quiz.inicioQ = Date.now();
+  const barra = $('#timer-preench');
+  timerId = setInterval(() => {
+    const rest = TEMPO_QUESTAO - (Date.now() - quiz.inicioQ) / 1000;
+    barra.style.width = Math.max(0, rest / TEMPO_QUESTAO * 100) + '%';
+    barra.classList.toggle('urgente', rest < 8);
+    if (rest <= 0) { clearInterval(timerId); responder(null, true); }
+  }, 100);
+}
+function tickRelampago() {
+  const rest = (quiz.fim - Date.now()) / 1000;
+  $('#timer-preench').style.width = Math.max(0, rest / TEMPO_RELAMPAGO * 100) + '%';
+  $('#timer-preench').classList.toggle('urgente', rest < 10);
+  if (rest <= 0) { clearInterval(timerId); finalizarQuiz(); }
+}
+
+function usarDica() {
+  const q = quiz.questoes[quiz.idx];
+  if (quiz.respondida || quiz.dicas <= 0) return;
+  if (q.tipo === 'mc') {
+    const erradas = embaralhar($$('#questao-opcoes .opcao').filter((b) => +b.dataset.i !== q.r && !b.disabled)).slice(0, 2);
+    erradas.forEach((b) => { b.classList.add('eliminada'); b.disabled = true; });
+  } else if (q.tipo === 'ordem') {
+    if (quiz.sequencia.length) limparOrdem();
+    const btn = $(`#questao-opcoes .opcao[data-ord="0"]`);
+    escolherOrdem(btn);
+  } else return;
+  quiz.dicas--; quiz.usouDica = true; quiz.dicaNestaQ = true;
+  prog.stats.dicasUsadas = (prog.stats.dicasUsadas || 0) + 1;
+  $('#btn-dica').disabled = true;
+  $('#btn-dica').textContent = `🔮 Dica do Mago (${quiz.dicas})`;
+  falar(q.tipo === 'mc' ? aleatorio(FALAS.dica) : 'Coloquei a primeira etapa para você. O resto é contigo!', null, 5000);
+  som('clique');
+}
+
+function escolherOrdem(btn) {
+  if (quiz.respondida || btn.disabled) return;
+  const q = quiz.questoes[quiz.idx];
+  const oi = +btn.dataset.ord;
+  quiz.sequencia.push(oi);
+  btn.disabled = true; btn.classList.add('escolhida-ordem');
+  $('#ordem-alvo').insertAdjacentHTML('beforeend', `<div class="ordem-item">${quiz.sequencia.length}. ${esc(q.op[oi])}</div>`);
+  $('#btn-confirmar-ordem').disabled = quiz.sequencia.length !== q.op.length;
+  som('clique');
+}
+function limparOrdem() {
+  if (quiz.respondida) return;
+  quiz.sequencia = [];
+  $('#ordem-alvo').innerHTML = '';
+  $$('#questao-opcoes .opcao').forEach((b) => { b.disabled = false; b.classList.remove('escolhida-ordem'); });
+  $('#btn-confirmar-ordem').disabled = true;
+}
+
+function responder(valor, tempoEsgotado = false) {
+  if (quiz.respondida) return;
+  quiz.respondida = true;
+  if (quiz.modo !== 'relampago') clearInterval(timerId);
+  const q = quiz.questoes[quiz.idx];
+  const segundos = (Date.now() - (quiz.inicioQ || Date.now())) / 1000;
+  let certo = false;
+  const botoes = $$('#questao-opcoes .opcao');
+  botoes.forEach((b) => { b.disabled = true; });
+
+  if (q.tipo === 'mc') {
+    certo = valor === q.r;
+    botoes.forEach((b) => { if (+b.dataset.i === q.r) b.classList.add('certa'); else if (+b.dataset.i === valor) b.classList.add('errada'); });
+  } else if (q.tipo === 'vf') {
+    certo = valor === q.r;
+    botoes.forEach((b) => { const v = b.dataset.v === 'true'; if (v === q.r) b.classList.add('certa'); else if (v === valor) b.classList.add('errada'); });
+  } else {
+    const seq = valor || [];
+    certo = seq.length === q.op.length && seq.every((v, i) => v === i);
+    $$('#ordem-alvo .ordem-item').forEach((el, i) => el.classList.add(seq[i] === i ? 'certa' : 'errada'));
+    $('#btn-confirmar-ordem').disabled = true;
+  }
+
+  prog.stats.respostas++;
+  let ganho = 0;
+  if (certo) {
+    quiz.acertos++; quiz.combo++; prog.stats.acertos++;
+    quiz.maxCombo = Math.max(quiz.maxCombo, quiz.combo);
+    prog.stats.maiorCombo = Math.max(prog.stats.maiorCombo, quiz.combo);
+    if (quiz.modo === 'relampago') {
+      ganho = 40 * multCombo();
+    } else {
+      if (segundos < 5) { quiz.rapidas++; prog.stats.rapidas++; }
+      const bonusTempo = Math.max(0, Math.round(50 * (1 - segundos / TEMPO_QUESTAO)));
+      ganho = (100 * [1, 1, 1.5, 2][q.dif] + bonusTempo) * multCombo();
+      if (quiz.dicaNestaQ) ganho /= 2;
+      if (quiz.modo === 'diario') ganho *= 2;
+      if (quiz.modo === 'chefe') ganho *= 1.5;
+      if (quiz.replay) ganho *= 0.5;
+    }
+    ganho = Math.round(ganho);
+    quiz.pontos += ganho;
+    som(quiz.combo >= 3 && quiz.combo % 3 === 0 ? 'combo' : 'acerto');
+    const alvo = $('#questao-opcoes .certa') || $('#questao-opcoes');
+    pontosFlutuantes('+' + ganho, alvo);
+    renderCombo(true);
+  } else {
+    quiz.combo = 0;
+    if (quiz.vidas !== Infinity) quiz.vidas--;
+    som('erro');
+    renderCombo(false);
+  }
+  quiz.dicaNestaQ = false;
+  renderVidas();
+  $('#quiz-pontos').textContent = fmt(quiz.pontos);
+
+  if (quiz.modo === 'relampago') {
+    const atual = quiz;
+    setTimeout(() => { if (quiz === atual && Date.now() < atual.fim) { atual.idx++; mostrarQuestao(); } }, certo ? 450 : 1100);
+    return;
+  }
+
+  // Feedback com explicação do mago
+  const fb = $('#feedback');
+  fb.hidden = false; fb.classList.toggle('erro-fb', !certo);
+  document.body.classList.add('feedback-aberto');
+  let titulo;
+  if (certo) titulo = quiz.combo >= 3 ? `✨ Correto! Combo x${quiz.combo}! +${ganho}` : `✅ Correto! +${ganho}`;
+  else titulo = tempoEsgotado ? '⏳ O tempo acabou!' : '❌ Não foi dessa vez';
+  $('#feedback-titulo').textContent = titulo;
+  let resp = '';
+  if (!certo) {
+    if (q.tipo === 'mc') resp = `Resposta: "${q.op[q.r]}". `;
+    if (q.tipo === 'vf') resp = `Resposta: ${q.r ? 'Verdadeiro' : 'Falso'}. `;
+    if (q.tipo === 'ordem') resp = 'Ordem correta: ' + q.op.map((o, i) => `${i + 1}) ${o}`).join(' → ') + '. ';
+  }
+  $('#feedback-texto').textContent = resp + q.exp;
+  falar(certo ? (quiz.combo >= 3 ? aleatorio(FALAS.combo) : aleatorio(FALAS.acerto)) : aleatorio(FALAS.erro), certo ? 'feliz' : 'triste', 0);
+  $('#btn-continuar').focus();
+}
+
+function continuar() {
+  $('#feedback').hidden = true;
+  document.body.classList.remove('feedback-aberto');
+  $('#mentor-balao').classList.add('oculto');
+  if (quiz.vidas <= 0) return finalizarQuiz();
+  quiz.idx++;
+  mostrarQuestao();
+}
+
+// ---------- Fim do quiz ----------
+function finalizarQuiz() {
+  clearInterval(timerId);
+  $('#feedback').hidden = true;
+  document.body.classList.remove('feedback-aberto');
+  const respondidas = quiz.modo === 'relampago' ? quiz.idx + (quiz.respondida ? 1 : 0) : quiz.questoes.length;
+  const pct = quiz.acertos / Math.max(1, quiz.modo === 'relampago' ? respondidas : quiz.questoes.length);
+  const falhou = quiz.vidas <= 0;
+  let estrelas = 0, bonus = 0, titulo = '', msg = '';
+  registrarDia();
+  const h = new Date().getHours(); if (h >= 22 || h < 5) prog.stats.coruja++;
+
+  if (quiz.modo === 'fase') {
+    const r = REINOS[quiz.reinoIdx]; const k = `${r.id}-${quiz.fase}`;
+    estrelas = falhou ? 0 : pct === 1 ? 3 : pct >= 0.8 ? 2 : pct >= 0.6 ? 1 : 0;
+    const antes = prog.estrelas[k] || 0;
+    if (estrelas > 0) {
+      if (prog.falhas[k] && !antes) prog.stats.fenix++;
+      prog.stats.fasesConcluidas++;
+      if (estrelas === 3) prog.stats.perfeitas++;
+      if (!quiz.usouDica) prog.stats.semDica++;
+      if (estrelas > antes) { bonus = (estrelas - antes) * 150; prog.estrelas[k] = estrelas; }
+      titulo = estrelas === 3 ? 'Fase perfeita!' : 'Fase concluída!';
+      msg = estrelas === 3 ? 'Domínio total! Você está pronto para o próximo desafio.' : 'Muito bem! Refaça a fase para conquistar 3 estrelas.';
+    } else {
+      prog.falhas[k] = (prog.falhas[k] || 0) + 1;
+      titulo = falhou ? 'Seus cristais de mana acabaram!' : 'Quase lá!';
+      msg = 'Você precisa de 60% de acertos para avançar. Leia as explicações e tente de novo — os pontos que ganhou já são seus!';
+    }
+  } else if (quiz.modo === 'diario') {
+    estrelas = pct === 1 ? 3 : pct >= 0.7 ? 2 : pct > 0 ? 1 : 0;
+    bonus = 200;
+    prog.diario = { data: hoje(), pontos: quiz.pontos + bonus };
+    prog.stats.diarios++;
+    titulo = 'Desafio Diário concluído!'; msg = 'Volte amanhã para um novo desafio e mantenha sua ofensiva acesa! 🔥';
+  } else if (quiz.modo === 'relampago') {
+    prog.stats.relampagos++;
+    const recorde = quiz.acertos > prog.relampagoRecorde;
+    if (recorde) { prog.relampagoRecorde = quiz.acertos; bonus = 100; }
+    estrelas = quiz.acertos >= 15 ? 3 : quiz.acertos >= 10 ? 2 : quiz.acertos >= 5 ? 1 : 0;
+    titulo = recorde ? '⚡ Novo recorde!' : 'Duelo encerrado!';
+    msg = `Você acertou ${quiz.acertos} de ${respondidas} em 60 segundos.`;
+  } else if (quiz.modo === 'chefe') {
+    const venceu = !falhou && pct >= 0.8;
+    estrelas = venceu ? (pct === 1 ? 3 : pct >= 0.9 ? 2 : 1) : 0;
+    if (venceu) { prog.stats.chefeVencido++; bonus = 1000; titulo = '👑 Você é digno do Trono!'; msg = 'Você venceu o Senhor dos Magos. Seu nome será lembrado em todos os Departamentos Regionais!'; }
+    else { titulo = 'O Senhor dos Magos resiste...'; msg = 'Você precisa de 80% de acertos sem perder todos os cristais. Treine nos reinos e volte!'; }
+  }
+
+  const total = quiz.pontos + bonus;
+  ganharPontos(total);
+  const novas = verificarConquistas();
+  salvar();
+  if (estrelas >= 2) { confete(); som('fim'); }
+
+  const proxima = quiz.modo === 'fase' && estrelas > 0 ? proximaFase(quiz.reinoIdx, quiz.fase) : null;
+  const caixa = modal(`
+    <div class="estrelas-grandes">${[1, 2, 3].map((i) => `<span>${i <= estrelas ? '⭐' : '☆'}</span>`).join('')}</div>
+    <h2>${esc(titulo)}</h2><p>${esc(msg)}</p>
+    <div class="resumo">
+      <div><b>${quiz.acertos}/${respondidas}</b><small>acertos</small></div>
+      <div><b>+${fmt(total)}</b><small>pontos${bonus ? ` (bônus ${fmt(bonus)})` : ''}</small></div>
+      <div><b>x${quiz.maxCombo}</b><small>maior combo</small></div>
+      <div><b>${fmt(prog.pontos)}</b><small>total de pontos</small></div>
+    </div>
+    ${novas.map((c) => `<div class="nova-conquista">🏅 Nova conquista: ${c.ic} <b>${esc(c.nome)}</b></div>`).join('')}
+    ${quiz.replay ? '<p><small>Fase repetida: pontos das respostas valem 50%.</small></p>' : ''}
+    <div class="modal-botoes">
+      <button class="btn btn-secundario" data-acao="mapa">🗺️ Mapa</button>
+      ${quiz.modo === 'diario' ? '' : '<button class="btn btn-secundario" data-acao="repetir">🔁 Jogar de novo</button>'}
+      ${proxima ? '<button class="btn btn-primario" data-acao="proxima">Próxima fase ➜</button>' : ''}
+    </div>`);
+  const cfgAnterior = { modo: quiz.modo, reinoIdx: quiz.reinoIdx, fase: quiz.fase };
+  caixa.onclick = (e) => {
+    const a = e.target.closest('[data-acao]')?.dataset.acao; if (!a) return;
+    fecharModal();
+    if (a === 'mapa') { mostrarTela('mapa'); falar(estrelas ? 'Excelente trabalho! Escolha seu próximo desafio.' : aleatorio(DICAS_GERAIS)); }
+    if (a === 'proxima') iniciarFase(proxima[0], proxima[1]);
+    if (a === 'repetir') {
+      if (cfgAnterior.modo === 'fase') iniciarFase(cfgAnterior.reinoIdx, cfgAnterior.fase);
+      else if (cfgAnterior.modo === 'relampago') iniciarRelampago();
+      else if (cfgAnterior.modo === 'chefe') iniciarChefe();
+    }
+  };
+  falar(estrelas ? aleatorio(FALAS.acerto) : 'Não desista! Cada tentativa deixa você mais sábio.', estrelas ? 'feliz' : 'triste');
+}
+
+function proximaFase(i, f) {
+  if (f < 3) return [i, f + 1];
+  if (i + 1 < REINOS.length) return [i + 1, 1];
+  return null;
+}
+
+// ---------- Inicialização ----------
+function iniciarJogo() {
+  registrarSaudacao();
+  mostrarTela('mapa');
+  verificarConquistas();
+  salvar();
+}
+function registrarSaudacao() {
+  const primeira = !prog.stats.respostas;
+  setTimeout(() => falar(primeira
+    ? `Saudações, ${sessao.nome.split(' ')[0]}! Eu sou o Arquimago Licitus, o Senhor dos Magos. Vou guiá-lo pelos reinos da Resolução Senac nº 1.270/2024. Comece pelo Vale dos Princípios!`
+    : `${aleatorio(FALAS.boasVindas)} ${sessao.nome.split(' ')[0]}, ${prog.diario.data === hoje() ? 'que tal subir no ranking com um Duelo Relâmpago?' : 'seu Desafio Diário está esperando!'}`, 'feliz', 12000), 400);
+}
+
+function montarCeu() {
+  const c = $('#estrelas-fundo');
+  c.innerHTML = Array.from({ length: 90 }, () => `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${Math.random() * 3}s;opacity:${Math.random()}"></i>`).join('');
+}
+
+function ligarEventos() {
+  // login
+  let avatarSel = AVATARES[0];
+  $('#avatar-escolha').innerHTML = AVATARES.map((a, i) => `<button type="button" role="radio" class="${i ? '' : 'sel'}" data-av="${a}" aria-label="Avatar ${a}">${a}</button>`).join('');
+  $('#avatar-escolha').onclick = (e) => {
+    const b = e.target.closest('[data-av]'); if (!b) return;
+    $$('#avatar-escolha button').forEach((x) => x.classList.toggle('sel', x === b)); avatarSel = b.dataset.av;
+  };
+  $('#form-login').onsubmit = async (e) => {
+    e.preventDefault();
+    $('#login-erro').textContent = '';
+    const nome = $('#in-nome').value.trim(), unidade = $('#in-unidade').value.trim(), pin = $('#in-pin').value.trim();
+    if (nome.length < 3) return ($('#login-erro').textContent = 'Informe um nome com pelo menos 3 letras.');
+    if (!artDb && !/^\d{4,8}$/.test(pin)) return ($('#login-erro').textContent = 'O PIN deve ter de 4 a 8 números.');
+    try { await entrar(nome, unidade, pin, avatarSel); iniciarJogo(); }
+    catch (err) { $('#login-erro').textContent = err.message; }
+  };
+
+  // navegação
+  document.addEventListener('click', (e) => {
+    const ir = e.target.closest('[data-ir]'); if (ir) { som('clique'); mostrarTela(ir.dataset.ir); }
+    const fase = e.target.closest('.fase[data-reino]');
+    if (fase && !fase.disabled) iniciarFase(+fase.dataset.reino, +fase.dataset.fase);
+  });
+  $('#btn-diario').onclick = iniciarDiario;
+  $('#btn-relampago').onclick = iniciarRelampago;
+  $('#btn-chefe').onclick = iniciarChefe;
+  $('#btn-som').onclick = () => { prog.som = !prog.som; salvar(); renderHud(); };
+  $('#btn-sair').onclick = () => { localStorage.removeItem('slm_sessao'); sessao = null; prog = null; mostrarTela('login'); };
+  $$('.ranking-filtros .btn-chip').forEach((b) => b.onclick = () => {
+    $$('.ranking-filtros .btn-chip').forEach((x) => x.classList.toggle('ativo', x === b));
+    filtroRanking = b.dataset.filtro; renderRanking();
+  });
+
+  // quiz
+  $('#questao-opcoes').addEventListener('click', (e) => {
+    const b = e.target.closest('.opcao'); if (!b || b.disabled) return;
+    if (b.dataset.i !== undefined) responder(+b.dataset.i);
+    else if (b.dataset.v !== undefined) responder(b.dataset.v === 'true');
+    else if (b.dataset.ord !== undefined) escolherOrdem(b);
+  });
+  $('#btn-confirmar-ordem').onclick = () => responder([...quiz.sequencia]);
+  $('#btn-limpar-ordem').onclick = limparOrdem;
+  $('#btn-dica').onclick = usarDica;
+  $('#btn-continuar').onclick = continuar;
+  $('#btn-abandonar').onclick = () => {
+    const c = modal(`<h2>Abandonar o desafio?</h2><p>Os pontos desta tentativa serão perdidos.</p>
+      <div class="modal-botoes"><button class="btn btn-secundario" data-x="nao">Continuar jogando</button><button class="btn btn-primario" data-x="sim">Abandonar</button></div>`);
+    c.onclick = (e) => {
+      const x = e.target.closest('[data-x]')?.dataset.x; if (!x) return;
+      fecharModal();
+      if (x === 'sim') { clearInterval(timerId); $('#feedback').hidden = true; document.body.classList.remove('feedback-aberto'); quiz = null; mostrarTela('mapa'); }
+    };
+  };
+  // atalhos de teclado
+  document.addEventListener('keydown', (e) => {
+    if (!$('#tela-quiz').classList.contains('ativa') || !$('#modal').hidden) return;
+    if (!$('#feedback').hidden && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); continuar(); return; }
+    const n = '123456'.indexOf(e.key) >= 0 ? '123456'.indexOf(e.key) : 'abcdef'.indexOf(e.key.toLowerCase());
+    if (n >= 0 && $('#feedback').hidden) { const b = $$('#questao-opcoes .opcao')[n]; if (b && !b.disabled) b.click(); }
+  });
+
+  // mentor
+  $$('[data-mago]').forEach((el) => { el.innerHTML = magoSVG(); });
+  $('#mentor-figura').onclick = () => falar(aleatorio(DICAS_GERAIS), 'feliz');
+}
+
+async function restaurarSessao() {
+  if (temClaude()) {
+    $('#login-erro').textContent = '';
+    $('#login-status').textContent = '🔮 Conectando ao ranking dos magos...';
+    const ok = await detectarArtefato();
+    if (ok) {
+      $('#campo-pin').hidden = true; $('#in-pin').required = false;
+      $('#login-status').textContent = 'Conectado! Seu progresso e o ranking ficam salvos na sua conta.';
+      $('.aviso-login').textContent = 'Você é identificado pela sua conta: não precisa de PIN.';
+      const remoto = await carregarProgArtefato();
+      if (remoto && remoto.nomeJogador) {
+        sessao = { nome: remoto.nomeJogador, unidade: remoto.unidade || '', token: null, modo: 'artefato' };
+        const local = LS.get('slm_prog_art_' + artId);
+        prog = normalizarProg(local && (local.pontos || 0) > (remoto.pontos || 0) ? local : remoto);
+        return true;
+      }
+      return false;
+    }
+    $('#login-status').textContent = 'Sem conexão com o ranking compartilhado: jogando em modo local.';
+  }
+  const s = LS.get('slm_sessao');
+  if (!s || s.modo === 'artefato') return false;
+  sessao = s;
+  prog = normalizarProg(LS.get('slm_prog_' + chave(s.nome)));
+  return true;
+}
+
+montarCeu();
+ligarEventos();
+mostrarTela('login');
+restaurarSessao().then((ok) => { if (ok) iniciarJogo(); });
+})();
+
+</script>
+</body>
+</html>
