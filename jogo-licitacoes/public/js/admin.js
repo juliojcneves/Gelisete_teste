@@ -63,7 +63,7 @@ App.telas.regras = () => {
     <li><b>Cristais 💠</b>: saldo para gastar = XP + cristais de baús e missões − compras − prêmios resgatados ou em análise.</li>
     <li>Seu saldo atual: <b>${fmt(App.saldo())}</b> cristais.</li></ul></article>
   <article class="regra lar"><h3>2. Como ganhar XP</h3><table><tbody>
-    <tr><td>Acerto (fase 1 / 2 / 3)</td><td class="num">${P.base[1]} / ${P.base[2]} / ${P.base[3]}</td></tr>
+    <tr><td>Acerto (fase 1 / 2 / 3 / Especialista)</td><td class="num">${P.base[1]} / ${P.base[2]} / ${P.base[3]} / ${P.base[4]}</td></tr>
     <tr><td>Bônus de rapidez</td><td class="num">até +${P.rapidez}</td></tr>
     <tr><td>Combo de acertos seguidos</td><td class="num">até ×${1 + P.comboMax * P.comboPasso}</td></tr>
     <tr><td>Cada estrela nova</td><td class="num">+${P.estrela}</td></tr>
@@ -73,7 +73,14 @@ App.telas.regras = () => {
     <tr><td>Disputa ao vivo</td><td class="num">10% dos pontos + pódio 500/300/200</td></tr>
     <tr><td>Evento da gestão</td><td class="num">${fator > 1 ? `×${fator} (ativo)` : 'quando houver'}</td></tr></tbody></table></article>
   <article class="regra"><h3>3. Trilhas</h3><ol>${App.TRILHAS.map((t) => `<li><b>${esc(t.nome)}</b> (${esc(t.nivel)})</li>`).join('')}</ol>
-    <p>As fases liberam em sequência. Cada trilha termina com um baú, e a prova final libera ao concluir todas.</p></article>
+    <p>Cada reino tem 4 fases, e as fases liberam em sequência. <b>Para avançar, é preciso 2 estrelas (80% de acertos).</b> Cada trilha termina com um baú.</p>
+    <table><tbody>${App.FASES.map((f) => { const r = App.REGRAS_FASE[f]; return `<tr><td>Fase ${f} · ${r.nome}</td><td class="num">${r.qtd} questões · ${r.tempo}s · ${r.dicas ? r.dicas + ' dica' + (r.dicas > 1 ? 's' : '') : 'sem dicas'}</td></tr>`; }).join('')}</tbody></table></article>
+  <article class="regra lar"><h3>Domínio do conteúdo</h3><ul>
+    <li>Cada questão tem um nível de domínio de 0 a 5. Um acerto só sobe o nível <b>no dia da revisão</b> (depois de 1, 3, 7, 14 e 30 dias).</li>
+    <li>Um erro derruba o nível em 2 e a questão volta no dia seguinte, na <b>Revisão espaçada</b>.</li>
+    <li>As fases priorizam o que você menos domina, então cada tentativa traz questões diferentes.</li>
+    <li><b>Prova final</b>: libera com as 5 trilhas concluídas e ${Math.round(App.CHEFE.dominioMin * 100)}% de domínio; tem ${App.CHEFE.qtd} questões, sem dicas, e exige ${Math.round(App.CHEFE.minimo * 100)}%.</li>
+    <li><b>Maestria</b> (100% de domínio) só se alcança com revisões ao longo de semanas: não dá para "zerar" de uma vez.</li></ul></article>
   <article class="regra lar"><h3>4. Recompensas</h3><ul>
     <li><b>Entrada diária</b>: 7 dias seguidos de recompensas crescentes, com baú épico no 7º dia.</li>
     <li><b>Missões</b>: 3 por dia (bônus de baú raro ao completar todas) e 3 por semana.</li>

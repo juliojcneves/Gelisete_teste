@@ -1,0 +1,131 @@
+table _Medidas
+	lineageTag: fc6d6ff1-31b5-5d92-9c5d-73384313c7dc
+
+	/// Perguntas no contexto atual de filtros.
+	measure 'Total Perguntas' =
+			COUNTROWS ( Perguntas )
+		formatString: #,0
+		displayFolder: Banco
+		lineageTag: 486708b8-b9a4-53d0-9b67-15e30a2cca7c
+
+	measure 'Perguntas no Banco' =
+			COUNTROWS ( ALL ( Perguntas ) )
+		formatString: #,0
+		displayFolder: Banco
+		lineageTag: 9bc507a7-45c9-5149-a021-b8831844bdc7
+
+	measure 'Perguntas Especialista' =
+			CALCULATE ( COUNTROWS ( Perguntas ), Perguntas[Nivel] = 4 )
+		formatString: #,0
+		displayFolder: Banco
+		lineageTag: 72c321ef-ca6f-5996-a4db-45602e2b4ff5
+
+	measure Reinos =
+			DISTINCTCOUNT ( Perguntas[Reino] )
+		formatString: #,0
+		displayFolder: Banco
+		lineageTag: 637da023-e1d1-5ceb-bf3c-46e98015b3b2
+
+	/// Enunciado da pergunta escolhida ou orientação para escolher uma.
+	measure 'Pergunta Escolhida' =
+			VAR qtd = COUNTROWS ( VALUES ( Perguntas[PerguntaID] ) )
+			RETURN
+			    IF (
+			        qtd = 1,
+			        SELECTEDVALUE ( Perguntas[Enunciado] ),
+			        "Escolha uma pergunta na lista ao lado (" & FORMAT ( qtd, "#,0" ) & " disponíveis com os filtros atuais)."
+			    )
+		displayFolder: Jogo
+		lineageTag: 5c788117-787c-5333-8d10-fb8045f51e4a
+
+	measure 'Contexto da Pergunta' =
+			IF (
+			    HASONEVALUE ( Perguntas[PerguntaID] ),
+			    SELECTEDVALUE ( Perguntas[Reino] ) & "  ·  Nível " & SELECTEDVALUE ( Perguntas[NivelNome] ) & "  ·  " & SELECTEDVALUE ( Perguntas[Tipo] ),
+			    "Academia de Licitações com Gelisete"
+			)
+		displayFolder: Jogo
+		lineageTag: 5dfa6ee4-b1cc-5e09-94f9-ff217908d6ba
+
+	/// Indica se a pessoa já escolheu uma alternativa da pergunta atual.
+	measure Respondida =
+			-- 1 quando há uma pergunta e exatamente uma alternativa dela escolhida
+			VAR temPergunta = HASONEVALUE ( Perguntas[PerguntaID] )
+			VAR escolheu = ISFILTERED ( Alternativas[Rotulo] )
+			VAR linhas = COUNTROWS ( Alternativas )
+			RETURN
+			    IF ( temPergunta && escolheu && linhas = 1, 1, 0 )
+		formatString: 0
+		displayFolder: Jogo
+		lineageTag: 15faae90-20d1-594a-81ee-153906985570
+
+	measure Acertou =
+			IF ( [Respondida] = 1, MAX ( Alternativas[Correta] ) )
+		formatString: 0
+		displayFolder: Jogo
+		lineageTag: bc704ce1-622f-59ec-b419-5dae1b762a1b
+
+	/// Mensagem de acerto ou erro.
+	measure Resultado =
+			SWITCH (
+			    TRUE (),
+			    NOT HASONEVALUE ( Perguntas[PerguntaID] ), " ",
+			    [Respondida] = 0, "Escolha uma alternativa abaixo",
+			    [Acertou] = 1, "✔  Correto!",
+			    "✖  Não foi dessa vez"
+			)
+		displayFolder: Jogo
+		lineageTag: 9108b50d-bb0d-565c-8c12-47159aeb5d45
+
+	/// Cor usada na formatação condicional do resultado.
+	measure 'Cor Resultado' =
+			SWITCH ( TRUE (), [Respondida] = 0, "#5B6678", [Acertou] = 1, "#1E8E5A", "#C0392B" )
+		displayFolder: Formatação
+		lineageTag: 8f5fdb4b-4fcd-5ce8-a5eb-8c26fbaef74d
+
+	measure 'Explicacao da Gelisete' =
+			VAR exp = SELECTEDVALUE ( Perguntas[Explicacao] )
+			VAR certa = SELECTEDVALUE ( Perguntas[RespostaCorreta] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        NOT HASONEVALUE ( Perguntas[PerguntaID] ), "Filtre por trilha, reino ou nível e escolha uma pergunta. Responda e veja a explicação da Gelisete aqui.",
+			        [Respondida] = 0, "A explicação da Gelisete aparece aqui depois que você responder.",
+			        [Acertou] = 1, "Gelisete: " & exp,
+			        "Resposta certa: " & certa & UNICHAR ( 10 ) & "Gelisete: " & exp
+			    )
+		displayFolder: Jogo
+		lineageTag: 070e3836-c766-5b71-a94b-b248acd8fd35
+
+	/// Sugestão diária de pergunta dentro do filtro.
+	measure 'Desafio da Vez' =
+			-- Sugere uma pergunta que muda a cada dia, dentro dos filtros atuais
+			VAR lista = VALUES ( Perguntas[Numero] )
+			VAR qtd = COUNTROWS ( lista )
+			VAR pos = MOD ( INT ( TODAY () ), MAX ( qtd, 1 ) ) + 1
+			VAR escolhido = MINX ( TOPN ( pos, lista, Perguntas[Numero], ASC ), Perguntas[Numero] )
+			RETURN
+			    IF ( qtd > 0, "Desafio do dia: pergunta nº " & FORMAT ( escolhido, "000" ) )
+		displayFolder: Jogo
+		lineageTag: e5947406-6360-5289-8335-d3240b12d262
+
+	column Coluna
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: c6f76ba3-7da3-5c65-9290-3ec49d6c1884
+		summarizeBy: none
+		sourceColumn: Coluna
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(type table [Coluna = Int64.Type], {})
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

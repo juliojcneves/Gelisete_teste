@@ -11,7 +11,7 @@
   'use strict';
 
   const LIMITE_JOGADORES = 50;
-  const TEMPOS = [10, 15, 20, 30];
+  const TEMPOS = [10, 15, 20, 30, 45];
   const PONTOS_MAX = 1000;          // resposta certa instantânea
   const BONUS_SEQUENCIA = 100;      // por acerto seguido, a partir do 2º
   const BONUS_SEQUENCIA_MAX = 500;
@@ -121,7 +121,8 @@
     facil: { nome: 'Fácil', difs: [1], desc: 'conceitos básicos e definições diretas' },
     medio: { nome: 'Médio', difs: [1, 2], desc: 'aplicação dos conceitos em situações comuns' },
     dificil: { nome: 'Difícil', difs: [2, 3], desc: 'casos práticos, exceções e detalhes do procedimento' },
-    misto: { nome: 'Misto', difs: [1, 2, 3], desc: 'mistura equilibrada de níveis' }
+    especialista: { nome: 'Especialista', difs: [3, 4], desc: 'casos práticos complexos, para quem já atua na área' },
+    misto: { nome: 'Misto', difs: [1, 2, 3, 4], desc: 'mistura equilibrada de níveis' }
   };
 
   function embaralhar(a, rnd = Math.random) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }

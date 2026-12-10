@@ -15,6 +15,7 @@ const esc = App.esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': 
 const dataLocal = App.dataLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 App.hoje = () => dataLocal();
 App.ontem = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dataLocal(d); };
+App.emDias = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return dataLocal(d); };
 App.semanaId = (d = new Date()) => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return dataLocal(x); };
 App.dataBR = (s) => { if (!s) return ''; const [a, m, d] = String(s).slice(0, 10).split('-'); return d ? `${d}/${m}/${a}` : String(s); };
 App.dataDe = (v) => { const t = typeof v === 'number' ? v : Date.parse(v); return Number.isFinite(t) ? App.dataBR(dataLocal(new Date(t))) : ''; };
@@ -40,7 +41,17 @@ const AVATARES_EXCLUSIVOS = App.AVATARES_EXCLUSIVOS = ['🦸', '🧑‍🚀', '�
 const TITULOS = [[1, 'Aprendiz de Editais'], [3, 'Analista de Propostas'], [5, 'Guardião(ã) da Habilitação'], [8, 'Especialista em Pregão'],
   [12, 'Mestre(a) dos Contratos'], [16, 'Sábio(a) das Licitações'], [20, 'Grão-Mestre(a) das Licitações']];
 Object.assign(App, { TEMPO_QUESTAO: 30, TEMPO_RELAMPAGO: 60, VIDAS: 3, DICAS_POR_FASE: 2, XP_BASE: 600 });
-App.PONTOS = { base: [0, 100, 150, 200], rapidez: 50, comboMax: 10, comboPasso: 0.1, dica: 0.5, repeticao: 0.5, diario: 2, chefe: 1.5,
+// Fases de cada reino: quanto mais avançada, mais questões, menos tempo e menos dicas.
+App.FASES = [1, 2, 3, 4];
+App.REGRAS_FASE = {
+  1: { nome: 'Básico', qtd: 5, tempo: 30, dicas: 2 },
+  2: { nome: 'Intermediário', qtd: 6, tempo: 25, dicas: 1 },
+  3: { nome: 'Avançado', qtd: 7, tempo: 22, dicas: 1 },
+  4: { nome: 'Especialista', qtd: 7, tempo: 40, dicas: 0 }
+};
+App.ESTRELAS_PARA_AVANCAR = 2; // 80% de acertos para liberar a próxima etapa
+App.CHEFE = { qtd: 20, minimo: 0.85, dominioMin: 0.3 };
+App.PONTOS = { base: [0, 100, 150, 200, 300], rapidez: 50, comboMax: 10, comboPasso: 0.1, dica: 0.5, repeticao: 0.5, diario: 2, chefe: 1.5,
   relampago: 40, estrela: 150, diarioBonus: 200, recordeRelampago: 100, chefeBonus: 1000 };
 const nivelDe = App.nivelDe = (pts) => Math.floor((Math.sqrt(1 + 8 * pts / App.XP_BASE) - 1) / 2) + 1;
 App.xpNivel = (n) => App.XP_BASE * (n - 1) * n / 2;
@@ -70,7 +81,7 @@ const idxReino = Object.fromEntries(REINOS.map((r, i) => [r.id, i]));
 // sequência de nós do mapa: fases de cada reino, um baú ao fim de cada trilha e a prova final
 App.NOS = [];
 App.TRILHAS.forEach((t, ti) => {
-  t.reinos.forEach((rid) => [1, 2, 3].forEach((f) => App.NOS.push({ tipo: 'fase', trilha: ti, reinoIdx: idxReino[rid], fase: f })));
+  t.reinos.forEach((rid) => App.FASES.forEach((f) => App.NOS.push({ tipo: 'fase', trilha: ti, reinoIdx: idxReino[rid], fase: f })));
   App.NOS.push({ tipo: 'bau', trilha: ti, id: 'bau-' + t.id, raridade: ['raro', 'raro', 'epico', 'epico', 'lendario'][ti] });
 });
 App.NOS.push({ tipo: 'chefe' });
@@ -197,8 +208,12 @@ App.CONQUISTAS = [
   { id: 'estilo', ic: '🎨', nome: 'Estilo próprio', desc: 'Tenha 5 itens de avatar além dos padrões.', ok: (p) => p.itens.filter((i) => ITENS[i] && (ITENS[i].preco > 0 || ITENS[i].exclusivo)).length >= 5 },
   { id: 'resgate', ic: '🎁', nome: 'Primeiro prêmio', desc: 'Solicite seu primeiro resgate de prêmio.', ok: (p) => p.stats.resgates >= 1 },
   ...App.TRILHAS.map((t, ti) => ({ id: 'trilha_' + t.id, ic: ['🌱', '🧭', '🗺️', '🧗', '🏔️'][ti], nome: 'Trilha concluída: ' + t.nome, desc: `Conclua todas as fases da trilha ${ti + 1}.`,
-    ok: (p) => t.reinos.every((rid) => [1, 2, 3].every((f) => (p.estrelas[`${rid}-${f}`] || 0) > 0)) })),
-  { id: 'todas_estrelas', ic: '🌌', nome: 'Constelação', desc: '3 estrelas em todas as fases.', ok: (p) => REINOS.every((r) => [1, 2, 3].every((f) => p.estrelas[`${r.id}-${f}`] === 3)) },
+    ok: (p) => t.reinos.every((rid) => App.FASES.every((f) => (p.estrelas[`${rid}-${f}`] || 0) >= App.ESTRELAS_PARA_AVANCAR)) })),
+  { id: 'todas_estrelas', ic: '🌌', nome: 'Constelação', desc: '3 estrelas em todas as fases.', ok: (p) => REINOS.every((r) => App.FASES.every((f) => p.estrelas[`${r.id}-${f}`] === 3)) },
+  { id: 'especialista', ic: '🧩', nome: 'Caso resolvido', desc: 'Conclua uma fase Especialista.', ok: (p) => REINOS.some((r) => (p.estrelas[`${r.id}-4`] || 0) > 0) },
+  { id: 'revisor', ic: '🔁', nome: 'Memória de elefante', desc: 'Acerte 30 questões em revisões espaçadas.', ok: (p) => (p.stats.revisoes || 0) >= 30 },
+  { id: 'dominio50', ic: '📚', nome: 'Meio caminho', desc: 'Alcance 50% de domínio do conteúdo.', ok: (p) => App.dominioPct(null, p) >= 0.5 },
+  { id: 'maestria', ic: '🏛️', nome: 'Maestria', desc: 'Domine 100% do conteúdo (exige revisões ao longo de semanas).', ok: (p) => App.dominioPct(null, p) >= 1 },
   { id: 'chefe', ic: '🎓', nome: 'Aprovado(a) pela Gelisete', desc: 'Passe na prova final da Gelisete.', ok: (p) => p.stats.chefeVencido >= 1 },
   { id: 'top3', ic: '🥇', nome: 'Pódio geral', desc: 'Fique entre os 3 primeiros do ranking (mín. 2.000 pontos).', ok: (p) => p.melhorPosicao > 0 && p.melhorPosicao <= 3 && p.pontos >= 2000 }
 ];
@@ -234,9 +249,9 @@ App.progressoNovo = (base) => ({
   inventario: { dica: 0, vida: 0, escudo: 0 }, gastos: 0, extras: 0, bonusAplicados: [],
   baus: { comum: 0, raro: 0, epico: 0, lendario: 0 }, bausTrilha: [], login: { dia: 0, ultimo: null },
   missoes: { dia: null, diarias: [], semana: null, semanais: [], bonusDia: false }, passe: { temporada: null, xp: 0, resgatados: [] },
-  divisaoMax: 0, viuAbertura: false, disputasAplicadas: [], basesExtras: [],
+  divisaoMax: 0, viuAbertura: false, disputasAplicadas: [], basesExtras: [], dominio: {},
   stats: { acertos: 0, respostas: 0, perfeitas: 0, fasesConcluidas: 0, rapidas: 0, maiorCombo: 0, diarios: 0, relampagos: 0, semDica: 0, fenix: 0, coruja: 0,
-    chefeVencido: 0, resgates: 0, disputas: 0, podiosDisputa: 0, missoes: 0, bausAbertos: 0, lendarios: 0 }
+    chefeVencido: 0, revisoes: 0, resgates: 0, disputas: 0, podiosDisputa: 0, missoes: 0, bausAbertos: 0, lendarios: 0 }
 });
 App.normalizar = (p, base) => {
   const n = App.progressoNovo(base);
@@ -244,6 +259,7 @@ App.normalizar = (p, base) => {
   const r = { ...n, ...p, stats: { ...n.stats, ...(p.stats || {}) }, inventario: { ...n.inventario, ...(p.inventario || {}) }, baus: { ...n.baus, ...(p.baus || {}) } };
   r.estrelas = { ...(p.estrelas || {}) }; r.falhas = { ...(p.falhas || {}) }; r.diario = { ...(p.diario || n.diario) };
   r.conquistas = [...(p.conquistas || [])]; r.bonusAplicados = [...(p.bonusAplicados || [])]; r.bausTrilha = [...(p.bausTrilha || [])];
+  r.dominio = { ...(p.dominio || {}) };
   r.disputasAplicadas = [...(p.disputasAplicadas || [])]; r.basesExtras = [...(p.basesExtras || [])];
   r.login = { ...n.login, ...(p.login || {}) }; r.passe = { ...n.passe, ...(p.passe || {}), resgatados: [...(p.passe?.resgatados || [])] };
   r.missoes = { ...n.missoes, ...(p.missoes || {}), diarias: (p.missoes?.diarias || []).map((m) => ({ ...m })), semanais: (p.missoes?.semanais || []).map((m) => ({ ...m })) };
@@ -252,6 +268,27 @@ App.normalizar = (p, base) => {
   if (!p.avatarCfg && typeof p.avatar === 'string' && AVATARES.includes(p.avatar)) r.avatarCfg.base = p.avatar;
   return r;
 };
+// ------------------------------------------------------------ domínio do conteúdo (revisão espaçada)
+// Cada questão tem um nível de domínio de 0 a 5. Um acerto só sobe o nível quando a questão está "vencida"
+// (chegou o dia da revisão); um erro derruba o nível e agenda revisão para amanhã. Dominar 100% leva semanas.
+App.INTERVALOS = [0, 1, 3, 7, 14, 30];
+App.MAX_DOMINIO = 5;
+App.idQuestao = (q) => { let h = 5381; const t = q.q; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return 'q' + (h >>> 0).toString(36); };
+App.todasQuestoes = () => REINOS.flatMap((r) => r.questoes.map((q) => ({ ...q, reino: r })));
+App.registrarDominio = (q, certo, p = S.prog) => {
+  const id = App.idQuestao(q); const d = p.dominio[id] || { n: 0, prox: null, erros: 0 };
+  const vencida = !d.prox || d.prox <= App.hoje();
+  if (certo) {
+    if (vencida) { d.n = Math.min(App.MAX_DOMINIO, d.n + 1); d.prox = App.emDias(App.INTERVALOS[d.n]); if (d.n > 1) p.stats.revisoes = (p.stats.revisoes || 0) + 1; }
+  } else { d.n = Math.max(0, d.n - 2); d.erros = (d.erros || 0) + 1; d.prox = App.emDias(1); }
+  p.dominio[id] = d; return d;
+};
+App.nivelDominio = (q, p = S.prog) => p.dominio[App.idQuestao(q)]?.n || 0;
+App.dominioPct = (lista, p = S.prog) => {
+  const qs = lista || App.todasQuestoes(); if (!qs.length) return 0;
+  return qs.reduce((a, q) => a + Math.min(App.MAX_DOMINIO, p.dominio?.[App.idQuestao(q)]?.n || 0), 0) / (qs.length * App.MAX_DOMINIO);
+};
+App.revisoesPendentes = (p = S.prog) => App.todasQuestoes().filter((q) => { const d = p.dominio[App.idQuestao(q)]; return d && d.n < App.MAX_DOMINIO && d.prox && d.prox <= App.hoje(); });
 App.totalEstrelas = (p = S.prog) => Object.values(p.estrelas).reduce((a, b) => a + b, 0);
 App.linhaRanking = (p, uni) => ({ nome: App.B.modo === 'artefato' ? '' : S.nome, unidade: uni || '', avatar: p.avatarCfg, titulo: App.tituloExibido(p), pontos: p.pontos,
   nivel: nivelDe(p.pontos), conquistas: p.conquistas.length, estrelas: App.totalEstrelas(p), atualizado: Date.now() });
@@ -291,8 +328,10 @@ App.som = (tipo) => {
 const EXPRESSOES = { neutra: 'img/gelisete-neutra.webp', feliz: 'img/gelisete-feliz.webp', vibra: 'img/gelisete-vibra.webp',
   fala: 'img/gelisete-fala.webp', hmm: 'img/gelisete-hmm.webp', sorriso: 'img/gelisete-sorriso.webp' };
 App.EXPRESSOES = EXPRESSOES;
-App.precarregarGelisete = () => Object.values(EXPRESSOES).forEach((src) => { const i = new Image(); i.src = src; });
-function expressao(nome) { const img = $('#mentor-img'); if (img && EXPRESSOES[nome] && !img.src.endsWith(EXPRESSOES[nome])) img.src = EXPRESSOES[nome]; }
+// Na versão em arquivo único, as mídias vêm embutidas em window.MIDIAS; senão, usa o caminho do arquivo.
+App.midia = (caminho) => (window.MIDIAS && window.MIDIAS[caminho]) || caminho;
+App.precarregarGelisete = () => Object.values(EXPRESSOES).forEach((src) => { const i = new Image(); i.src = App.midia(src); });
+function expressao(nome) { const img = $('#mentor-img'); const alvo = EXPRESSOES[nome] && App.midia(EXPRESSOES[nome]); if (img && alvo && img.getAttribute('src') !== alvo) img.src = alvo; }
 App.expressao = expressao;
 
 let tts = null;
@@ -331,7 +370,7 @@ App.falar = (texto, humor = null, duracao = 9000) => {
   if (duracao) falaTimer = setTimeout(() => { b.classList.add('oculto'); fig.classList.remove('g-feliz', 'g-triste'); expressao('neutra'); }, duracao);
 };
 App.abrirApresentacao = () => {
-  const c = App.modal(`<div class="video-gelisete"><video id="video-abertura" src="media/abertura.mp4" poster="media/abertura-capa.webp" controls playsinline preload="metadata"></video></div>
+  const c = App.modal(`<div class="video-gelisete"><video id="video-abertura" src="${App.midia('media/abertura.mp4')}" poster="${App.midia('media/abertura-capa.webp')}" controls playsinline preload="metadata"></video></div>
     <h2>Uma mensagem da Gelisete</h2><p>Sua mentora na Academia de Licitações.</p>
     <div class="modal-botoes"><button class="btn btn-pri" data-fechar>Vamos começar!</button></div>`, 'largo');
   const v = $('#video-abertura'); v.play().catch(() => {});

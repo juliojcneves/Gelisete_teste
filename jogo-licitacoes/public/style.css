@@ -692,3 +692,15 @@ button.pl-tile[data-pl-op]:active { transform: translateY(5px); box-shadow: 0 2p
   .marca-texto small { font-size: 9px; letter-spacing: 1px; }
   .marca-produto { display: none; }
 }
+
+/* ---- dificuldade: revisão espaçada, domínio, fase especialista ---- */
+.m-revisao { --c1: #2E9E6A; --c2: #18734A; --c3: #0D4A2F; }
+.dominio-geral { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 14px; padding: 12px 18px; border-radius: 14px; background: #fff; border: 1px solid #D5DBE4; box-shadow: 0 1px 2px rgba(16, 24, 40, .06); color: #1B2433; }
+.dominio-geral span { font: 700 13px var(--fonte-tit); color: #00376B; text-transform: uppercase; letter-spacing: .04em; }
+.dominio-geral b { font: 900 22px var(--fonte-tit); color: #F07F00; grid-column: 3; grid-row: 1; }
+.dominio-geral small { grid-column: 1 / -1; color: #5B6678; font-size: 12px; }
+.barra-dom { grid-column: 2; grid-row: 1; display: block; height: 10px; border-radius: 5px; background: #E6EBF2; overflow: hidden; }
+.barra-dom > i { display: block; height: 100%; min-width: 4px; background: linear-gradient(90deg, #F7941D, #F07F00); border-radius: 5px; }
+.no.no-esp:not(.bloq):not(.ok) { --cor: #5B2BA8; }
+.no.no-esp .no-topo { font-size: .8em; }
+.no.parcial:not(.ok) { outline: 3px dashed #F7941D; outline-offset: 4px; }

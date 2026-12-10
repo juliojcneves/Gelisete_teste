@@ -348,7 +348,7 @@ function render() {
       const ultimo = e.idx + 1 >= e.total;
       corpo = `<div class="pl-resultado"><h2 class="pl-q">${esc(e.pergunta.q)}</h2>
         <div class="pl-barras">${e.pergunta.op.map((o, i) => { const f = forma(e.pergunta.tipo, i); return `<div class="pl-barra ${i === e.pergunta.r ? 'certa' : ''}" style="--cor:${f.cor};--h:${(e.distribuicao[i] / total * 100).toFixed(0)}%"><span class="pl-barra-col"><i></i></span><b>${e.distribuicao[i]}${i === e.pergunta.r ? ' ✔' : ''}</b><span class="pl-forma">${icone(f)}</span></div>`; }).join('')}</div>
-        ${tiles(e.pergunta, { clicavel: false, revelado: true })}${e.pergunta.exp ? `<p class="pl-exp"><img src="img/gelisete-fala.webp" alt=""> ${esc(e.pergunta.exp)}</p>` : ''}
+        ${tiles(e.pergunta, { clicavel: false, revelado: true })}${e.pergunta.exp ? `<p class="pl-exp"><img src="${App.midia('img/gelisete-fala.webp')}" alt=""> ${esc(e.pergunta.exp)}</p>` : ''}
         <h3>Placar</h3>${placarHTML(e.placar)}<div class="pl-acoes"><button class="btn btn-pri grande" id="pl-proxima">${ultimo ? 'Ver o pódio final' : 'Próxima pergunta'}</button></div></div>`;
     } else {
       const m = e.minhas?.[meuUid()], eu = e.placar.find((j) => j.uid === meuUid());

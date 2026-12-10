@@ -1,0 +1,4 @@
+relationship 13db5e7f-9124-5574-82b3-63b5ee183ab5
+	fromColumn: Alternativas.PerguntaID
+	toColumn: Perguntas.PerguntaID
+

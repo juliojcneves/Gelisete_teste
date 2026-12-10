@@ -28,7 +28,9 @@ Sem o login Microsoft configurado, o servidor usa **nome + PIN** (modo de testes
 |---|---|
 | **5 trilhas, do simples ao complexo** | Fundamentos (iniciante) → Modalidades essenciais (básico) → Modalidades especiais (intermediário) → Contratação direta e procedimentos auxiliares (avançado) → Gestão de contratos (especialista) |
 | **Caminho da jornada** | Fases em sequência, com placas de cada reino, um **baú ao fim de cada trilha** e a **prova final da Gelisete** |
-| **Estrelas e vidas** | 3★ com 100% de acertos, 2★ com 80%, 1★ com 60%. Quem perde as 3 vidas falha a fase |
+| **Estrelas e vidas** | 3★ com 100% de acertos, 2★ com 80%, 1★ com 60%. **Só avança quem faz 2★ (80%)**. Quem perde as 3 vidas falha a fase |
+| **4 fases por reino** | Básico, Intermediário, Avançado e **Especialista** (casos práticos), com menos tempo e menos dicas a cada fase (veja abaixo) |
+| **Domínio do conteúdo** | Cada questão tem um nível de domínio que só sobe com acertos em dias diferentes (revisão espaçada); errar derruba o nível |
 | **Divisões ranqueadas** | Ferro, Bronze (1.500 XP), Prata (4.000), Ouro (8.000), Platina (15.000), Diamante (25.000), Mestre (40.000) e Lenda (60.000) |
 | **Baús** | Comum, raro, épico e lendário, com cristais, reforços e itens exclusivos de avatar |
 | **Login diário** | Calendário de 7 dias com prêmios crescentes (o 7º dia dá um baú épico) |
@@ -41,6 +43,26 @@ Sem o login Microsoft configurado, o servidor usa **nome + PIN** (modo de testes
 
 Atalhos de teclado: `1` a `4` ou `A` a `D` escolhem a resposta e `Enter` continua.
 Na disputa ao vivo, `1` a `6` escolhem a resposta.
+
+## Dificuldade: um jogo que não se zera
+
+O objetivo é que até quem já trabalha com licitações encontre algo novo a cada sessão.
+
+| Fase | Questões | Tempo por questão | Dicas | Para avançar |
+|---|---|---|---|---|
+| 1 · Básico | 5 | 30 s | 2 | 2★ (80%) |
+| 2 · Intermediário | 6 | 25 s | 1 | 2★ (80%) |
+| 3 · Avançado | 7 | 22 s | 1 | 2★ (80%) |
+| 4 · Especialista | 7 | 40 s (casos práticos longos) | nenhuma | 2★ (80%) |
+
+- **Banco Especialista:** 36 estudos de caso (4 por reino) com situações em que mais de uma resposta parece certa.
+- **Domínio e revisão espaçada:** cada questão tem nível de 0 a 5. Um acerto só sobe o nível quando a questão
+  está "vencida" (intervalos de 0, 1, 3, 7, 14 e 30 dias); um erro tira 2 níveis e agenda a questão para o dia seguinte.
+  O modo **Revisão espaçada** traz até 10 questões vencidas, e as fases priorizam as questões menos dominadas.
+  Chegar a 100% de domínio exige semanas de prática, não uma tarde.
+- **Prova final da Gelisete:** 20 questões de nível avançado e especialista, sem dicas, exige 85% de acertos e só
+  libera com o caminho completo e pelo menos 30% de domínio do conteúdo.
+- Conquistas novas: Especialista, Revisor (30 revisões), Domínio 50% e Maestria.
 
 ## Disputa ao vivo (até 50 participantes)
 
@@ -159,6 +181,40 @@ public/js/admin.js        ranking, conquistas, regras e gestão
 public/js/aovivo.js       disputa ao vivo
 public/js/inicio.js       login e inicialização
 public/img, public/media  retratos e vídeo de abertura da Gelisete
+build-html-unico.py       gera publicacao/jogo-licitacoes.html (arquivo único para servidor)
+powerbi/                  projeto Power BI (PBIP) e gerador
+```
+
+## Publicação em servidor com um único arquivo HTML
+
+`python3 build-html-unico.py` gera `publicacao/jogo-licitacoes.html`: um só arquivo com HTML, CSS, JavaScript,
+retratos e vídeo embutidos (cerca de 850 KB). Basta copiá-lo para qualquer servidor web (IIS, Apache, Nginx,
+SharePoint, intranet); não precisa de Node. Nesse modo o progresso fica no navegador de cada pessoa (modo
+demonstração/local). Para login Microsoft, ranking compartilhado e disputa ao vivo, use o `server.js`.
+
+O topo do arquivo explica como editá-lo, e cada parte começa com um marcador `=====` (estilos, banco de questões,
+motor da disputa, módulos do jogo, mídias). Para mudanças grandes, prefira editar `public/` e gerar o arquivo de novo.
+
+## Power BI
+
+`powerbi/` traz o projeto **AcademiaGelisete.pbip** (formato PBIP: modelo em TMDL e relatório em PBIR) com a
+paleta dos relatórios de Licitações e Contratos (azul #00376B/#004A8D, laranja #F7941D, fundo #F2F4F7).
+`python3 powerbi/gerar_pbip.py` refaz o projeto a partir de `public/questions.js`.
+
+1. Baixe `powerbi/AcademiaGelisete-PowerBI.zip` e descompacte.
+2. Abra `AcademiaGelisete.pbip` no Power BI Desktop (versões antigas: ative em *Opções > Recursos de visualização*
+   "Formato de projeto do Power BI", "Armazenar relatórios no formato PBIR" e "Modelo semântico em TMDL").
+3. *Arquivo > Salvar como* → escolha **.pbix**.
+
+Páginas: **Jogar** (escolha a pergunta, clique numa alternativa e a Gelisete diz se acertou e explica),
+**Banco de questões** (indicadores do banco) e **Jogo completo** (instruções para o jogo inteiro).
+
+Os visuais de relatório do Power BI não executam JavaScript, então o jogo completo (vídeo, fases, baús) não roda
+dentro de uma página de relatório. Para jogá-lo no Power BI Service, publique o HTML num servidor HTTPS e, num
+**dashboard**, use *Editar > Adicionar bloco > Conteúdo da Web* com:
+
+```html
+<iframe src="https://SEU-ENDERECO/jogo-licitacoes.html" width="100%" height="100%" frameborder="0"></iframe>
 ```
 
 ## ⚠️ Validação do conteúdo

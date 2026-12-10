@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "AcademiaGelisete"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8ff5fecc-ebaf-5fd8-bd9b-afe8e74e3b6a"
+  }
+}
