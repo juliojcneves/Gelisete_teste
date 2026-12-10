@@ -13,8 +13,8 @@ html = html.replace('<link rel="stylesheet" href="style.css">', '<style>\n' + cs
 html = html.replace('<script src="questions.js"></script>', '<script>\n' + js('questions.js') + '\n</script>')
 html = html.replace('<script src="game.js"></script>', '<script>\n' + js('game.js') + '\n</script>')
 busca = ('<meta name="claude:search" content="Jogo educativo de perguntas sobre licitações e contratos no Senac, '
-         'organizado em reinos por modalidade com fases, estrelas, conquistas e ranking de pontos. Um mago mentor '
-         'acompanha o jogador, explica cada resposta e dá dicas. Estilo quiz gamificado com tema de fantasia noturna.">')
+         'organizado em reinos por modalidade com fases, estrelas, conquistas e ranking de pontos. A mentora Gelisete '
+         'acompanha o jogador. Inclui loja de avatar, prêmios definidos pelo administrador e painel de gestão, em visual corporativo azul e laranja com elementos 3D.">')
 html = re.sub(r'(<title>.*?</title>)', r'\1\n' + busca, html, count=1)
 assert 'src="' not in html.split('<body>')[1].split('<script>')[0] or True
 out = base / 'dist'; out.mkdir(exist_ok=True)

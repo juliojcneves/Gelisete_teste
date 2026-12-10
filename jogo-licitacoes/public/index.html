@@ -3,148 +3,224 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A Jornada do Senhor dos Magos — Licitações Senac</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%93%3C/text%3E%3C/svg%3E">
+  <title>Academia de Licitações com Gelisete</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="estrelas-fundo" aria-hidden="true"></div>
 
-<!-- ============ TELA DE ENTRADA ============ -->
+<!-- ============ BARRA SUPERIOR ============ -->
+<header class="barra" id="barra" hidden>
+  <div class="marca">
+    <span class="marca-selo" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3 37 12v16L20 37 3 28V12z" fill="#004A8D"/><path d="M20 3 37 12 20 21 3 12z" fill="#F7941D"/><path d="M20 21v16L3 28V12z" fill="#00305C" opacity=".55"/></svg></span>
+    <span><b>Academia de Licitações</b><small>Resolução Senac nº 1.270/2024</small></span>
+  </div>
+  <nav class="abas" id="abas" aria-label="Seções do jogo">
+    <button data-ir="mapa" class="ativo">Jornada</button>
+    <button data-ir="loja">Loja</button>
+    <button data-ir="premios">Prêmios</button>
+    <button data-ir="conquistas">Conquistas</button>
+    <button data-ir="ranking">Ranking</button>
+    <button data-ir="regras">Regras de pontos</button>
+    <button data-ir="admin" id="aba-admin" hidden>Administração</button>
+  </nav>
+  <div class="usuario">
+    <claude-share></claude-share>
+    <button class="btn-ic" id="btn-som" title="Ligar ou desligar o som" aria-label="Som">
+      <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="som-ondas" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </button>
+    <button class="btn-ic" id="btn-sair" title="Sair" aria-label="Sair"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</header>
+
+<main>
+<!-- ============ ENTRADA ============ -->
 <section id="tela-login" class="tela ativa">
-  <div class="login-caixa">
-    <div class="login-mago" data-mago></div>
-    <h1 class="titulo-jogo">A Jornada do<br><span>Senhor dos Magos</span></h1>
-    <p class="subtitulo">Domine as Licitações e Contratos do Senac<br><small>Resolução Senac nº 1.270/2024</small></p>
-    <form id="form-login" autocomplete="off">
-      <label>Seu nome de jogador
-        <input id="in-nome" maxlength="40" required placeholder="Ex.: Maria Souza">
-      </label>
-      <label>Unidade / Departamento
-        <input id="in-unidade" maxlength="60" placeholder="Ex.: DR-MT — Compras">
-      </label>
-      <label id="campo-pin">PIN secreto (4 a 8 números)
-        <input id="in-pin" inputmode="numeric" pattern="\d{4,8}" maxlength="8" required placeholder="••••">
-      </label>
-      <div class="avatar-escolha" id="avatar-escolha" role="radiogroup" aria-label="Escolha seu avatar"></div>
-      <button class="btn btn-primario" type="submit">Iniciar jornada ✨</button>
-      <p class="aviso-login">Já jogou? Use o mesmo nome e PIN para continuar seu progresso.</p>
-      <p id="login-status" class="aviso-login"></p>
+  <div class="login-cena">
+    <div class="login-arte">
+      <div class="login-gelisete" data-gelisete></div>
+      <div class="login-pedestal"></div>
+    </div>
+    <div class="login-caixa">
+      <p class="sobretitulo">Capacitação em Licitações e Contratos</p>
+      <h1>Academia de Licitações<br><span>com Gelisete</span></h1>
+      <p class="sub">Aprenda a Resolução Senac nº 1.270/2024 jogando: reinos por modalidade, desafios, conquistas e ranking.</p>
+
+      <div id="login-conectando" class="conectando"><span class="giro"></span> Verificando seu acesso corporativo…</div>
+
+      <div id="login-microsoft" hidden>
+        <a class="btn-ms" href="/auth/login"><svg viewBox="0 0 21 21" aria-hidden="true"><path fill="#F25022" d="M1 1h9v9H1z"/><path fill="#7FBA00" d="M11 1h9v9h-9z"/><path fill="#00A4EF" d="M1 11h9v9H1z"/><path fill="#FFB900" d="M11 11h9v9h-9z"/></svg>Entrar com a conta Microsoft</a>
+        <p class="nota">Acesso com o seu usuário corporativo (Active Directory / Microsoft Entra ID).</p>
+      </div>
+
+      <form id="form-perfil" hidden autocomplete="off">
+        <p class="ola" id="ola-conta"></p>
+        <label id="campo-nome">Seu nome
+          <input id="in-nome" maxlength="40" placeholder="Ex.: Maria Souza">
+        </label>
+        <label>Unidade / Departamento
+          <input id="in-unidade" maxlength="60" placeholder="Ex.: DR-MT · Gerência de Compras">
+        </label>
+        <label id="campo-pin">PIN (4 a 8 números)
+          <input id="in-pin" inputmode="numeric" maxlength="8" placeholder="••••">
+        </label>
+        <fieldset class="avatar-escolha"><legend>Escolha seu avatar</legend><div id="avatar-escolha" role="radiogroup"></div></fieldset>
+        <button class="btn btn-pri" type="submit">Começar a jornada</button>
+        <p class="nota" id="nota-login"></p>
+      </form>
       <p id="login-erro" class="erro" role="alert"></p>
-    </form>
+    </div>
   </div>
 </section>
 
-<!-- ============ MAPA ============ -->
+<!-- ============ JORNADA ============ -->
 <section id="tela-mapa" class="tela">
-  <header class="hud">
-    <div class="hud-jogador">
-      <div class="hud-avatar" id="hud-avatar">🧙</div>
-      <div>
-        <div class="hud-nome" id="hud-nome"></div>
-        <div class="hud-titulo" id="hud-titulo"></div>
-        <div class="barra-xp"><div id="barra-xp-preench"></div><span id="barra-xp-texto"></span></div>
-      </div>
+  <div id="aviso-mural" class="mural" hidden></div>
+  <div class="painel-jogador">
+    <div class="pj-avatar" id="pj-avatar"></div>
+    <div class="pj-info">
+      <h2 id="pj-nome"></h2>
+      <p id="pj-titulo" class="pj-titulo"></p>
+      <div class="barra-xp" role="progressbar" aria-label="Experiência até o próximo nível"><div id="xp-preench"></div></div>
+      <p class="xp-texto" id="xp-texto"></p>
     </div>
-    <div class="hud-stats">
-      <div class="stat" title="Pontos totais">💎 <b id="hud-pontos">0</b></div>
-      <div class="stat" title="Ofensiva de dias seguidos">🔥 <b id="hud-ofensiva">0</b></div>
-      <div class="stat" title="Estrelas">⭐ <b id="hud-estrelas">0</b></div>
-      <div class="stat" title="Posição no ranking">🏆 <b id="hud-posicao">–</b></div>
-    </div>
-    <nav class="hud-menu">
-      <button class="btn btn-icone" data-ir="conquistas" title="Conquistas">🏅<span class="rotulo">Conquistas</span></button>
-      <button class="btn btn-icone" data-ir="ranking" title="Ranking">🏆<span class="rotulo">Ranking</span></button>
-      <claude-share></claude-share>
-      <button class="btn btn-icone" id="btn-som" title="Som">🔊</button>
-      <button class="btn btn-icone" id="btn-sair" title="Sair">🚪</button>
-    </nav>
-  </header>
-
-  <div class="modos">
-    <button class="cartao-modo diario" id="btn-diario">
-      <span class="modo-icone">🌙</span>
-      <span><b>Desafio Diário</b><small id="diario-status">7 questões · pontos em dobro</small></span>
-    </button>
-    <button class="cartao-modo relampago" id="btn-relampago">
-      <span class="modo-icone">⚡</span>
-      <span><b>Duelo Relâmpago</b><small id="relampago-status">60 segundos · acerte o máximo</small></span>
-    </button>
-    <button class="cartao-modo chefe" id="btn-chefe">
-      <span class="modo-icone">👑</span>
-      <span><b>Trono do Senhor dos Magos</b><small id="chefe-status">Complete todos os reinos</small></span>
-    </button>
+    <dl class="pj-stats">
+      <div><dt>Experiência</dt><dd id="st-xp">0</dd></div>
+      <div><dt>Cristais</dt><dd id="st-cristais">0</dd></div>
+      <div><dt>Ofensiva</dt><dd id="st-ofensiva">0</dd></div>
+      <div><dt>Estrelas</dt><dd id="st-estrelas">0</dd></div>
+      <div><dt>Ranking</dt><dd id="st-posicao">–</dd></div>
+    </dl>
   </div>
 
-  <h2 class="secao-titulo">Reinos por modalidade</h2>
+  <div class="modos">
+    <button class="modo m-diario" id="btn-diario"><span class="modo-cubo"><i>7</i></span><span><b>Desafio diário</b><small id="diario-status"></small></span></button>
+    <button class="modo m-relampago" id="btn-relampago"><span class="modo-cubo"><i>60s</i></span><span><b>Duelo relâmpago</b><small id="relampago-status"></small></span></button>
+    <button class="modo m-chefe" id="btn-chefe"><span class="modo-cubo"><i>★</i></span><span><b>Prova final da Gelisete</b><small id="chefe-status"></small></span></button>
+  </div>
+
+  <div class="campus-bloco">
+    <div class="campus-texto">
+      <h2>Campus da Licitação</h2>
+      <p>Cada prédio é um reino de uma modalidade. Ele cresce a cada fase concluída. Clique em um prédio para ver as fases.</p>
+      <ul class="legenda"><li><i class="lg-ok"></i>Liberado</li><li><i class="lg-bloq"></i>Bloqueado</li></ul>
+    </div>
+    <div class="campus" id="campus" aria-label="Mapa 3D dos reinos"></div>
+  </div>
+
+  <h2 class="titulo-secao">Reinos por modalidade</h2>
   <div id="reinos" class="reinos"></div>
+</section>
+
+<!-- ============ LOJA ============ -->
+<section id="tela-loja" class="tela">
+  <div class="cab-secao">
+    <div><h2>Loja de avatar</h2><p>Use seus cristais para personalizar seu avatar e comprar reforços. Gastar cristais não reduz sua posição no ranking.</p></div>
+    <div class="saldo">Saldo: <b id="loja-saldo">0</b> cristais</div>
+  </div>
+  <div class="loja-layout">
+    <div class="vitrine-avatar">
+      <div class="vitrine-palco" id="loja-preview"></div>
+      <p class="vitrine-titulo" id="loja-preview-titulo"></p>
+    </div>
+    <div id="loja-itens" class="loja-itens"></div>
+  </div>
+</section>
+
+<!-- ============ PRÊMIOS ============ -->
+<section id="tela-premios" class="tela">
+  <div class="cab-secao">
+    <div><h2>Prêmios</h2><p>Prêmios definidos pela administração do jogo. Ao solicitar um resgate, os cristais ficam reservados até a análise do administrador.</p></div>
+    <div class="saldo">Saldo: <b id="premios-saldo">0</b> cristais</div>
+  </div>
+  <div id="lista-premios" class="grade-premios"></div>
+  <h3 class="titulo-secao">Meus resgates</h3>
+  <div id="meus-resgates" class="tabela-box"></div>
+</section>
+
+<!-- ============ CONQUISTAS ============ -->
+<section id="tela-conquistas" class="tela">
+  <div class="cab-secao"><div><h2>Conquistas</h2><p id="conq-contagem"></p></div></div>
+  <div id="lista-conquistas" class="grade-medalhas"></div>
+</section>
+
+<!-- ============ RANKING ============ -->
+<section id="tela-ranking" class="tela">
+  <div class="cab-secao">
+    <div><h2>Ranking</h2><p id="ranking-aviso"></p></div>
+    <div class="filtros">
+      <button class="chip ativo" data-filtro="geral">Geral</button>
+      <button class="chip" data-filtro="unidade">Minha unidade</button>
+      <button class="chip" data-filtro="unidades">Por unidade</button>
+    </div>
+  </div>
+  <div id="temporada" class="temporada" hidden></div>
+  <div id="podio" class="podio"></div>
+  <ol id="lista-ranking" class="lista-ranking"></ol>
+</section>
+
+<!-- ============ REGRAS ============ -->
+<section id="tela-regras" class="tela">
+  <div class="cab-secao"><div><h2>Regras de pontos</h2><p>Como os pontos são ganhos e como podem ser usados.</p></div></div>
+  <div class="regras" id="regras"></div>
+</section>
+
+<!-- ============ ADMIN ============ -->
+<section id="tela-admin" class="tela">
+  <div class="cab-secao"><div><h2>Administração do jogo</h2><p>Gerencie jogadores, prêmios, resgates, eventos e avisos.</p></div></div>
+  <div class="sub-abas" id="admin-abas">
+    <button class="chip ativo" data-adm="painel">Visão geral</button>
+    <button class="chip" data-adm="resgates">Resgates <span id="adm-pend" class="pill" hidden></span></button>
+    <button class="chip" data-adm="premios">Prêmios</button>
+    <button class="chip" data-adm="jogadores">Jogadores</button>
+    <button class="chip" data-adm="config">Eventos e avisos</button>
+  </div>
+  <div id="admin-conteudo"></div>
 </section>
 
 <!-- ============ QUIZ ============ -->
 <section id="tela-quiz" class="tela">
-  <header class="quiz-topo">
-    <button class="btn btn-icone" id="btn-abandonar" title="Sair da fase">✖</button>
+  <div class="quiz-topo">
+    <button class="btn-ic" id="btn-abandonar" title="Sair do desafio" aria-label="Sair do desafio"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
     <div class="quiz-progresso"><div id="quiz-progresso-preench"></div></div>
-    <div class="quiz-vidas" id="quiz-vidas" title="Cristais de mana"></div>
-  </header>
+    <div class="quiz-vidas" id="quiz-vidas" aria-label="Vidas"></div>
+  </div>
   <div class="quiz-info">
     <span id="quiz-local"></span>
     <span id="quiz-combo" class="combo"></span>
-    <span class="quiz-pontos">💎 <b id="quiz-pontos">0</b></span>
+    <span class="quiz-pontos"><b id="quiz-pontos">0</b> pts</span>
   </div>
   <div class="timer"><div id="timer-preench"></div></div>
-  <div class="quiz-corpo">
-    <div class="cartao-questao">
+  <div class="palco-questao">
+    <div class="cartao-questao" id="cartao-questao">
       <div class="questao-tipo" id="questao-tipo"></div>
       <h2 id="questao-texto"></h2>
       <div id="questao-opcoes" class="opcoes"></div>
       <div class="quiz-acoes">
-        <button class="btn btn-secundario" id="btn-dica">🔮 Dica do Mago</button>
-        <button class="btn btn-primario" id="btn-confirmar-ordem" hidden>Confirmar ordem</button>
-        <button class="btn btn-secundario" id="btn-limpar-ordem" hidden>Limpar</button>
+        <button class="btn btn-sec" id="btn-dica">Dica da Gelisete</button>
+        <button class="btn btn-pri" id="btn-confirmar-ordem" hidden>Confirmar ordem</button>
+        <button class="btn btn-sec" id="btn-limpar-ordem" hidden>Limpar</button>
       </div>
     </div>
   </div>
   <div id="feedback" class="feedback" hidden>
     <div class="feedback-titulo" id="feedback-titulo"></div>
     <p id="feedback-texto"></p>
-    <button class="btn btn-primario" id="btn-continuar">Continuar ➜</button>
+    <button class="btn btn-pri" id="btn-continuar">Continuar</button>
   </div>
 </section>
+</main>
 
-<!-- ============ CONQUISTAS ============ -->
-<section id="tela-conquistas" class="tela">
-  <header class="topo-simples">
-    <button class="btn btn-icone" data-ir="mapa">⬅</button>
-    <h2>🏅 Conquistas <small id="conq-contagem"></small></h2>
-  </header>
-  <div id="lista-conquistas" class="grade-conquistas"></div>
-</section>
-
-<!-- ============ RANKING ============ -->
-<section id="tela-ranking" class="tela">
-  <header class="topo-simples">
-    <button class="btn btn-icone" data-ir="mapa">⬅</button>
-    <h2>🏆 Ranking dos Magos</h2>
-  </header>
-  <p id="ranking-aviso" class="ranking-aviso"></p>
-  <div class="ranking-filtros">
-    <button class="btn btn-chip ativo" data-filtro="geral">Geral</button>
-    <button class="btn btn-chip" data-filtro="unidade">Minha unidade</button>
-  </div>
-  <div id="podio" class="podio"></div>
-  <ol id="lista-ranking" class="lista-ranking"></ol>
-</section>
-
-<!-- ============ MENTOR (sempre visível) ============ -->
+<!-- ============ MENTORA ============ -->
 <aside id="mentor" class="mentor" hidden>
-  <div class="mentor-balao" id="mentor-balao"><b>Arquimago Licitus</b><span id="mentor-fala"></span></div>
-  <div class="mentor-figura" data-mago id="mentor-figura" title="Clique para ouvir um conselho"></div>
+  <div class="mentor-balao" id="mentor-balao"><b>Gelisete</b><span id="mentor-fala"></span></div>
+  <button class="mentor-figura" data-gelisete id="mentor-figura" aria-label="Pedir um conselho à Gelisete"></button>
 </aside>
 
-<!-- ============ MODAL ============ -->
-<div id="modal" class="modal" hidden>
-  <div class="modal-caixa" id="modal-caixa"></div>
-</div>
+<div id="modal" class="modal" hidden><div class="modal-caixa" id="modal-caixa" role="dialog" aria-modal="true"></div></div>
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <canvas id="confete" aria-hidden="true"></canvas>
 

@@ -1,12 +1,12 @@
 /*
- * Banco de desafios — "A Jornada do Senhor dos Magos"
+ * Banco de desafios — "Academia de Licitações com Gelisete"
  * Tema: Licitações e Contratos no Senac — Resolução Senac nº 1.270/2024
  *
  * COMO EDITAR
  *  - Cada reino corresponde a uma modalidade/tema do Regulamento.
  *  - Cada questão tem: dif (1, 2 ou 3 = fase), tipo ('mc' múltipla escolha,
  *    'vf' verdadeiro/falso, 'ordem' colocar etapas em ordem), q (enunciado),
- *    op (opções), r (resposta) e exp (explicação dada pelo Mago).
+ *    op (opções), r (resposta) e exp (explicação dada pela Gelisete).
  *  - Em 'mc', r = índice da opção correta (começa em 0).
  *  - Em 'vf', r = true ou false.
  *  - Em 'ordem', op já deve estar na ORDEM CORRETA (o jogo embaralha).
@@ -22,8 +22,8 @@ window.REINOS = [
     nome: 'Vale dos Princípios',
     modalidade: 'Fundamentos',
     icone: '📜',
-    cor: '#7c5cff',
-    intro: 'Todo grande mago começa pelos fundamentos. Aqui você aprende por que o Senac licita, quais regras seguir e quais princípios guiam cada escolha.',
+    cor: '#004A8D',
+    intro: 'Toda grande jornada começa pelos fundamentos. Aqui você aprende por que o Senac licita, quais regras seguir e quais princípios guiam cada escolha.',
     questoes: [
       { dif: 1, tipo: 'mc', q: 'Qual norma traz o Regulamento de Licitações e Contratos do Senac atualmente em vigor?', op: ['Lei nº 14.133/2021', 'Resolução Senac nº 1.270/2024', 'Lei nº 8.666/1993', 'Decreto nº 10.024/2019'], r: 1, exp: 'O Senac, como entidade do Sistema S, segue regulamento próprio. O atual é a Resolução Senac nº 1.270/2024, aprovada junto com a Resolução Sesc nº 1.593/2024.' },
       { dif: 1, tipo: 'vf', q: 'Por ser entidade do Sistema S, o Senac não está obrigado a seguir os procedimentos da Lei nº 14.133/2021, mas deve observar seu regulamento próprio e os princípios da Administração Pública.', r: true, exp: 'Exato! Os serviços sociais autônomos têm regulamentos próprios de licitação, sempre respeitando princípios como legalidade, impessoalidade, moralidade, publicidade e isonomia.' },
@@ -44,7 +44,7 @@ window.REINOS = [
     nome: 'Torre do Pregão',
     modalidade: 'Pregão',
     icone: '🔨',
-    cor: '#ff8a3d',
+    cor: '#F7941D',
     intro: 'O Pregão é a modalidade mais usada no dia a dia do Senac. Aqui reinam os lances, a disputa e a agilidade!',
     questoes: [
       { dif: 1, tipo: 'mc', q: 'O pregão é a modalidade indicada para a aquisição de:', op: ['Bens e serviços comuns', 'Obras de grande complexidade exclusivamente', 'Trabalhos artísticos com prêmio', 'Venda de bens inservíveis'], r: 0, exp: 'Pregão é para bens e serviços comuns: aqueles cujos padrões de desempenho e qualidade podem ser objetivamente definidos no edital por especificações usuais de mercado.' },
@@ -67,7 +67,7 @@ window.REINOS = [
     nome: 'Cidadela da Concorrência',
     modalidade: 'Concorrência',
     icone: '🏰',
-    cor: '#3aa0ff',
+    cor: '#0072BC',
     intro: 'A Concorrência é a modalidade mais ampla: aberta a quaisquer interessados e usada para contratações de maior vulto ou complexidade.',
     questoes: [
       { dif: 1, tipo: 'mc', q: 'A concorrência caracteriza-se por:', op: ['Ser aberta a quaisquer interessados que comprovem os requisitos do edital', 'Ser restrita a três convidados', 'Destinar-se apenas à venda de bens', 'Não exigir edital'], r: 0, exp: 'Na concorrência, qualquer interessado que atenda às exigências do edital pode participar: é a modalidade de maior amplitude.' },
@@ -89,7 +89,7 @@ window.REINOS = [
     nome: 'Ateliê do Concurso',
     modalidade: 'Concurso',
     icone: '🎨',
-    cor: '#ff5fa2',
+    cor: '#C2185B',
     intro: 'No Concurso, a criatividade é a magia! É a modalidade para escolher trabalhos técnicos, científicos ou artísticos.',
     questoes: [
       { dif: 1, tipo: 'mc', q: 'O concurso é a modalidade destinada a:', op: ['Escolha de trabalho técnico, científico ou artístico, mediante prêmio ou remuneração', 'Compra de papel A4', 'Venda de veículos usados', 'Contratação de limpeza'], r: 0, exp: 'Concurso seleciona trabalhos técnicos, científicos ou artísticos, com prêmio ou remuneração ao vencedor.' },
@@ -108,7 +108,7 @@ window.REINOS = [
     nome: 'Salão do Leilão',
     modalidade: 'Leilão',
     icone: '⚖️',
-    cor: '#ffd23f',
+    cor: '#E35205',
     intro: 'No Leilão o jogo se inverte: o Senac é quem vende! Use esta modalidade para alienar bens.',
     questoes: [
       { dif: 1, tipo: 'mc', q: 'O leilão é a modalidade utilizada para:', op: ['Alienação (venda) de bens', 'Compra de serviços comuns', 'Escolha de trabalho artístico', 'Contratação de obras'], r: 0, exp: 'Leilão serve para vender bens (por exemplo, móveis, equipamentos ou veículos inservíveis, ou imóveis).' },
@@ -127,7 +127,7 @@ window.REINOS = [
     nome: 'Labirinto do Diálogo Competitivo',
     modalidade: 'Diálogo Competitivo',
     icone: '💬',
-    cor: '#2ed3a1',
+    cor: '#00A3A1',
     intro: 'Uma das novidades do Regulamento de 2024! O Diálogo Competitivo serve para quando o Senac sabe o problema, mas ainda não conhece a melhor solução.',
     questoes: [
       { dif: 1, tipo: 'vf', q: 'O diálogo competitivo é uma modalidade prevista no Regulamento de Licitações do Senac (Resolução nº 1.270/2024).', r: true, exp: 'Sim! O diálogo competitivo foi incorporado no novo Regulamento e vem sendo detalhado em normas regionais.' },
@@ -146,7 +146,7 @@ window.REINOS = [
     nome: 'Floresta da Contratação Direta',
     modalidade: 'Dispensa e Inexigibilidade',
     icone: '🌲',
-    cor: '#5fbf3b',
+    cor: '#2E8B57',
     intro: 'Cuidado, aventureiro: nesta floresta não há licitação, mas há muitas armadilhas! Dispensa e inexigibilidade exigem justificativa sólida.',
     questoes: [
       { dif: 1, tipo: 'mc', q: 'Qual a diferença básica entre dispensa e inexigibilidade?', op: ['Na dispensa a competição é possível, mas o Regulamento autoriza não licitar; na inexigibilidade a competição é inviável', 'São sinônimos', 'Na dispensa a competição é inviável; na inexigibilidade é possível', 'Nenhuma das duas precisa de justificativa'], r: 0, exp: 'Dispensa: poderia licitar, mas o Regulamento permite não fazê-lo. Inexigibilidade: não há como competir.' },
@@ -168,7 +168,7 @@ window.REINOS = [
     nome: 'Arquivo do Registro de Preços',
     modalidade: 'Registro de Preços e Credenciamento',
     icone: '📚',
-    cor: '#b26bff',
+    cor: '#5B4BB7',
     intro: 'Dois feitiços poderosos: o Sistema de Registro de Preços, para compras frequentes, e o Credenciamento, para chamar todos os interessados.',
     questoes: [
       { dif: 1, tipo: 'mc', q: 'O Sistema de Registro de Preços (SRP) é útil quando:', op: ['Há necessidade de contratações frequentes ou não é possível definir previamente o quantitativo exato', 'Se quer vender bens', 'Há um único fornecedor exclusivo', 'Se quer premiar um artista'], r: 0, exp: 'O SRP registra preços em uma Ata para compras futuras, conforme a necessidade, sem obrigar o Senac a adquirir tudo.' },
@@ -189,7 +189,7 @@ window.REINOS = [
     nome: 'Fortaleza dos Contratos',
     modalidade: 'Contratos e Sanções',
     icone: '🛡️',
-    cor: '#ff4d4d',
+    cor: '#B8322A',
     intro: 'A licitação acabou, mas a aventura não! Gerir o contrato, fiscalizar e aplicar sanções quando necessário é tarefa de mestre.',
     questoes: [
       { dif: 1, tipo: 'mc', q: 'Qual a função do fiscal do contrato?', op: ['Acompanhar a execução e verificar se o objeto está sendo entregue conforme contratado', 'Escolher o vencedor da licitação', 'Definir o preço depois da assinatura', 'Assinar no lugar do fornecedor'], r: 0, exp: 'O fiscal acompanha a execução, registra ocorrências e atesta o cumprimento antes do pagamento.' },
@@ -208,11 +208,11 @@ window.REINOS = [
   }
 ];
 
-// Frases do Mestre Arquimago
+// Frases da mentora Gelisete
 window.FALAS = {
-  acerto: ['Magnífico! A sabedoria flui em você.', 'Isso! Seu cajado brilha mais forte!', 'Perfeito, jovem aprendiz!', 'Exatamente! O Regulamento sorri para você.', 'Feitiço lançado com precisão!', 'Que domínio! Continue assim!'],
-  erro: ['Hmm... quase. Até os magos tropeçam.', 'Não desanime! Leia minha explicação.', 'Um erro é apenas um degrau no caminho do saber.', 'Cuidado com essa armadilha, aprendiz!', 'Respire, releia e siga em frente.'],
-  combo: ['COMBO! Seu poder está aumentando!', 'Sequência arcana! Os pontos se multiplicam!', 'Imparável! Os pergaminhos tremem!'],
-  boasVindas: ['Bem-vindo de volta, aprendiz! Os pergaminhos aguardam.', 'Ah, você voltou! Hoje é um bom dia para aprender.', 'Sua ofensiva de estudos está viva! Não a deixe apagar.'],
-  dica: ['Eliminei duas opções erradas com um feitiço. Escolha com sabedoria!', 'Veja... a névoa se dissipa sobre as respostas falsas.']
+  acerto: ['Excelente! Isso é domínio do Regulamento.', 'Perfeito! Sua varinha brilhou agora.', 'Isso mesmo! Assim se conduz um bom processo.', 'Muito bem! Nenhum tribunal de contas encontraria falha aqui.', 'Acertou em cheio! Continue assim.', 'Que precisão! Estou impressionada.'],
+  erro: ['Quase! Até as melhores comissões revisam seus atos.', 'Sem problemas: leia a explicação comigo.', 'Um erro aqui evita um erro no processo real.', 'Cuidado com essa armadilha, ela é comum!', 'Respire, releia e siga em frente.'],
+  combo: ['Sequência impecável! Seus pontos estão se multiplicando!', 'Combo! Você está em ritmo de pregão eletrônico!', 'Imparável! Ninguém segura essa sequência!'],
+  boasVindas: ['Que bom ver você de novo!', 'Bem-vindo(a) de volta à Academia!', 'Sua ofensiva de estudos está viva, não deixe apagar!'],
+  dica: ['Eliminei duas opções erradas para você. Escolha com sabedoria!', 'Afastei as respostas falsas. Agora é com você!']
 };
